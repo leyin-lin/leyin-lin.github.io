@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>中班奇妙科普乐园 · 4–5岁互动幼教课</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M5 24 A11 11 0 0 1 27 24' fill='none' stroke='%23ef4444' stroke-width='3'/%3E%3Cpath d='M8 24 A8 8 0 0 1 24 24' fill='none' stroke='%23facc15' stroke-width='3'/%3E%3Cpath d='M11 24 A5 5 0 0 1 21 24' fill='none' stroke='%2322c55e' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./v4-addon.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳到主内容</a>
+
+  <header class="site-header">
+    <div class="rainbow-strip" aria-hidden="true"></div>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">🌈</div>
+          <div>
+            <h1>中班奇妙科普乐园</h1>
+            <p class="brand-sub">4–5 岁幼教互动科普课 · 4 大主题 12 节好玩实验 · 听故事集贴纸</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="../index.html" class="pill-btn pill-btn--sky" style="text-decoration:none;" aria-label="返回全学段在线首页">
+            <span aria-hidden="true">🏠</span>
+            <span>首页</span>
+          </a>
+          <button type="button" id="hdr-v4-pts-btn" class="pill-btn pill-btn--gold" aria-label="打开中班拼多多积分兑换商城">
+            <span aria-hidden="true">🪙</span>
+            <span>积分：<strong id="stat-v4-pts">0</strong></span>
+          </button>
+          <button type="button" id="hdr-stars-btn" class="pill-btn pill-btn--gold" aria-label="打开我的小星星贴纸相册">
+            <span aria-hidden="true">⭐</span>
+            <span>星星：<strong id="stat-stars">0</strong></span>
+          </button>
+          <button type="button" id="hdr-sfx-btn" class="pill-btn pill-btn--sky" aria-pressed="true" aria-label="开关互动趣味音效">
+            <span aria-hidden="true">🎵</span>
+            <span id="hdr-sfx-label">音效：开</span>
+          </button>
+          <button type="button" id="hdr-eyecare-btn" class="pill-btn pill-btn--mint" aria-label="查看或重置10分钟护眼定时">
+            <span aria-hidden="true">👀</span>
+            <span id="hdr-eyecare-label">护眼 10:00</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="主导航">
+        <button type="button" class="tab-btn" role="tab" id="tab-play" data-tab="play" aria-selected="true" aria-controls="panel-play">
+          <span class="tab-ico" aria-hidden="true">🎪</span>
+          <span class="tab-txt">奇妙游乐课</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-stickers" data-tab="stickers" aria-selected="false" aria-controls="panel-stickers" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">⭐</span>
+          <span class="tab-txt">贴纸相册</span>
+          <span class="tab-badge" id="tab-sticker-badge">0/12</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-teach" data-tab="teach" aria-selected="false" aria-controls="panel-teach" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">👩‍🏫</span>
+          <span class="tab-txt">教学提高</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-mall" data-tab="mall" aria-selected="false" aria-controls="panel-mall" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">🎁</span>
+          <span class="tab-txt">积分兑奖</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-parent" data-tab="parent" aria-selected="false" aria-controls="panel-parent" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">👨‍👩‍👧</span>
+          <span class="tab-txt">家长陪玩角</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- TAB 1: PLAYFUL SCIENCE COURSES -->
+    <section id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+      <!-- Theme Filter Pills -->
+      <div class="theme-bar" role="group" aria-label="选择科普主题">
+        <button type="button" class="theme-chip" data-theme="all" aria-pressed="true">✨ 全部 12 节课</button>
+        <button type="button" class="theme-chip" data-theme="animal" aria-pressed="false">🐾 动物王国</button>
+        <button type="button" class="theme-chip" data-theme="nature" aria-pressed="false">🌈 神奇自然</button>
+        <button type="button" class="theme-chip" data-theme="body" aria-pressed="false">🦷 身体与生活</button>
+        <button type="button" class="theme-chip" data-theme="space" aria-pressed="false">🚀 太空与车车</button>
+      </div>
+
+      <!-- Visual Lesson Picker Rail / Grid -->
+      <section class="course-rail-card" aria-label="选择一节好玩科普课">
+        <div id="lesson-picker" class="lesson-picker"></div>
+      </section>
+
+      <!-- Active Lesson Stage -->
+      <div class="lesson-workspace">
+        <!-- Left / Top: Big Interactive Playground -->
+        <article class="play-card play-card--stage">
+          <div class="lesson-banner">
+            <div class="lesson-banner-left">
+              <span class="lesson-emoji-hero" id="cur-icon" aria-hidden="true">🐸</span>
+              <div>
+                <span class="lesson-meta-tag" id="cur-theme-tag">🐾 动物王国 · 第 1 课</span>
+                <h2 id="cur-title">变身小青蛙</h2>
+              </div>
+            </div>
+            <div class="lesson-banner-right">
+              <button type="button" id="story-play-btn" class="big-btn big-btn--blue">
+                <span aria-hidden="true">🔊</span>
+                <span id="story-play-label">听老师讲故事</span>
+              </button>
+              <button type="button" id="story-stop-btn" class="big-btn big-btn--ghost" hidden>⏹ 停一停</button>
+            </div>
+          </div>
+
+          <div class="story-strip">
+            <p id="cur-story-text" class="story-text"></p>
+            <div class="story-meta-row">
+              <span id="story-voice-info" class="voice-tag">🎙️ 暖心故事配音</span>
+              <div class="audio-bar" id="story-audio-bar" hidden>
+                <span id="audio-cur">0:00</span>
+                <input type="range" id="audio-seek" min="0" max="100" value="0" aria-label="拖动故事进度">
+                <span id="audio-dur">0:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Toy Lab -->
+          <div class="toy-stage-box">
+            <div class="toy-stage-head">
+              <h3 id="lab-heading">🎮 动手玩一玩</h3>
+              <button type="button" id="lab-reset-btn" class="mini-btn">🔄 重新玩</button>
+            </div>
+            <div id="lab-host" class="lab-host"></div>
+          </div>
+        </article>
+
+        <!-- Right / Bottom: Picture Quiz + Key Cards + Parent Tip -->
+        <div class="side-stack">
+          <article class="play-card play-card--quiz">
+            <div class="card-head-row">
+              <h3><span aria-hidden="true">🌟</span> 听题点大图，赢小星星！</h3>
+              <span class="count-tag" id="quiz-progress-tag">第 1 / 2 题</span>
+            </div>
+            <div class="quiz-actions-top">
+              <button type="button" id="quiz-read-btn" class="mini-btn mini-btn--blue">🔊 再念一遍题目</button>
+            </div>
+            <div id="quiz-host" class="quiz-host"></div>
+          </article>
+
+          <article class="play-card">
+            <h3><span aria-hidden="true">💡</span> 今天的 3 个小秘密（点一点听一听）</h3>
+            <div id="talk-points" class="talk-points"></div>
+          </article>
+
+          <article class="play-card play-card--parent-mini">
+            <details id="parent-mini-disclosure" class="parent-disclosure">
+              <summary>👨‍👩‍👧 家长陪玩小抄（今天聊一句 + 家里 3 分钟小实验）</summary>
+              <div id="parent-mini-body" class="parent-mini-body"></div>
+            </details>
+          </article>
+        </div>
+      </div>
+
+      <!-- Prev / Next Lesson Big Navigation -->
+      <div class="lesson-pager">
+        <button type="button" id="prev-lesson-btn" class="big-btn big-btn--soft">⬅ 上一课</button>
+        <button type="button" id="complete-lesson-btn" class="big-btn big-btn--green">⭐ 我学会啦！领本课贴纸</button>
+        <button type="button" id="next-lesson-btn" class="big-btn big-btn--orange">下一课 ➡</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: STICKER ALBUM -->
+    <section id="panel-stickers" role="tabpanel" aria-labelledby="tab-stickers" hidden>
+      <article class="play-card">
+        <div class="card-head-row">
+          <div>
+            <h2><span aria-hidden="true">⭐</span> 我的中班科普贴纸相册</h2>
+            <p class="section-sub">每玩完一节科普课或答对图画小问答，就会点亮一张闪亮大贴纸！点已点亮的贴纸会跳起来唱歌哦～</p>
+          </div>
+          <span class="count-tag count-tag--gold" id="sticker-summary-tag">已点亮 0 / 12 张</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="贴纸收集进度" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="sticker-progress-bar">
+          <div class="progress-fill" id="sticker-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div id="sticker-grid" class="sticker-grid"></div>
+      </article>
+    </section>
+
+    <!-- TAB 3: PARENT COMPANION GUIDE -->
+    <section id="panel-parent" role="tabpanel" aria-labelledby="tab-parent" hidden>
+      <div class="parent-grid">
+        <article class="play-card">
+          <h2><span aria-hidden="true">🗓️</span> 4–5 岁中班 4 周亲子陪玩课表</h2>
+          <p class="section-sub">依据《3–6 岁儿童学习与发展指南（科学领域）》编排：不灌输死知识，主打「先猜一猜 → 动手点一点 → 家里找一找」。建议每次玩 <strong>10 分钟（1 节课）</strong>，保护视力！</p>
+          <ol class="schedule-list">
+            <li><strong>第 1 周 · 🐾 奇妙动物王国</strong>：第 1 课《变身小青蛙》→ 第 2 课《毛毛虫变蝴蝶》→ 第 3 课《动物吃什么》。周末带娃去公园观察真实的小虫子或动物绘本。</li>
+            <li><strong>第 2 周 · 🌈 神奇大自然与天气</strong>：第 4 课《彩虹变变变》→ 第 5 课《谁沉谁浮》→ 第 6 课《颜色魔法锅》。在家拿一盆清水 + 钥匙/苹果/塑料鸭做真实沉浮实验！</li>
+            <li><strong>第 3 周 · 🦷 身体超人与生活科学</strong>：第 7 课《牙齿大作战》→ 第 8 课《五官超人》→ 第 9 课《影子捉迷藏》。晚上关灯用手电筒照小熊玩真实影子游戏，刷牙不再磨蹭！</li>
+            <li><strong>第 4 周 · 🚀 飞向太空与奇妙车车</strong>：第 10 课《坐火箭逛太阳系》→ 第 11 课《特种车出动》→ 第 12 课《垃圾宝宝回家》。出门认路上的消防栓/特种车，回家一起做小小垃圾分类员！</li>
+          </ol>
+        </article>
+
+        <article class="play-card">
+          <h2><span aria-hidden="true">🎙️</span> 真人感语音 & 护眼设置</h2>
+          <ul class="guide-ul">
+            <li><strong>全 12 课本机暖心童话女声（0 费用）</strong>：每节课的故事讲解均已用本机开源 <strong>OmniVoice</strong> 神经语音预生成温暖柔和的真人感 MP3，点「🔊 听老师讲故事」离线秒播，绝不是生硬机械音。</li>
+            <li><strong>支持克隆爸爸/妈妈声音</strong>：录一段 5–10 秒清晰的爸妈温柔说话声，保存为 <code>audio\parent_voice.wav</code>（对应台词放 <code>audio\parent_voice.txt</code>），双击文件夹里的 <code>生成自然人声配音.bat</code>，全套 12 节课立刻变成爸妈亲自给娃讲故事！</li>
+            <li><strong>10 分钟护眼小闹钟</strong>：网页打开后右上角自动开启 10 分钟温和倒计时，到点会弹出小月亮提醒宝宝眨眨眼、看看远处，点右上角「👀 护眼」可随时暂停或重新计时。</li>
+            <li><strong>进度仅存本机浏览器</strong>：贴纸和星星记录全部保存在当前手机/平板/电脑本地，零上传、零广告。</li>
+          </ul>
+          <div class="btn-row">
+            <button type="button" id="export-progress-btn" class="mini-btn mini-btn--blue">导出贴纸备份</button>
+            <label for="import-progress-input" class="mini-btn" style="cursor:pointer;">导入备份</label>
+            <input type="file" id="import-progress-input" accept="application/json" class="visually-hidden">
+            <button type="button" id="reset-progress-btn" class="mini-btn mini-btn--danger">清空贴纸重新玩</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4 (v4.0): PRESCHOOL TEACHING & THINKING IMPROVEMENT -->
+    <section id="panel-teach" role="tabpanel" aria-labelledby="tab-teach" hidden>
+      <div id="v4-teach-root"></div>
+    </section>
+
+    <!-- TAB 5 (v4.0): PINDUODUO POINTS EXCHANGE MALL -->
+    <section id="panel-mall" role="tabpanel" aria-labelledby="tab-mall" hidden>
+      <div id="v4-mall-root"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>专为 4–5 岁幼儿园中班设计的互动科普启蒙课 · 纯静态运行，零广告零付费，建议每次陪玩 10 分钟。</p>
+  </footer>
+
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+
+  <!-- MODAL 1: Eye-Care Gentle Reminder -->
+  <dialog id="eyecare-dialog" closedby="any" aria-labelledby="eyecare-title">
+    <div class="dialog-head dialog-head--mint">
+      <h2 id="eyecare-title">🌙 护眼小月亮来提醒啦！</h2>
+    </div>
+    <div class="dialog-body" style="text-align:center;">
+      <p style="font-size:3rem; margin:0.2rem 0;" aria-hidden="true">👀🌿</p>
+      <p style="font-size:1.1rem; font-weight:800; margin:0 0 0.45rem;">宝宝已经玩满 10 分钟啦！</p>
+      <p style="margin:0; color:var(--text-muted);">快站起来伸个大懒腰，看看窗外远处的绿树或蓝天，喝口温水，让明亮的小眼睛休息一下吧～</p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" id="eyecare-restart-btn" class="big-btn big-btn--green">休息好啦，再玩 10 分钟</button>
+      <button type="button" class="big-btn big-btn--soft" data-close-dialog="eyecare-dialog">先去休息</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: Confirm Reset -->
+  <dialog id="confirm-reset-dialog" closedby="any" aria-labelledby="reset-dialog-title">
+    <div class="dialog-head">
+      <h2 id="reset-dialog-title">重新开始收集贴纸吗？</h2>
+    </div>
+    <form method="dialog">
+      <div class="dialog-body">
+        <p style="margin:0;">这会清空当前所有小星星和已点亮的 12 张贴纸，让宝宝从头重新闯关收集哦。</p>
+      </div>
+      <div class="dialog-foot">
+        <button value="cancel" class="big-btn big-btn--soft" autofocus>先不清空</button>
+        <button value="confirm" class="big-btn big-btn--orange">确认重新开始</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 3..5 (v4.0): Pinduoduo Wish / Admin / Verify -->
+  <dialog id="v4-wish-dlg" closedby="any" aria-labelledby="v4-wd-t">
+    <div class="dialog-head"><h2 id="v4-wd-t">🛍️ 添加中班拼多多鼓励心愿</h2></div>
+    <form id="v4-wish-form" novalidate>
+      <div class="dialog-body">
+        <div class="v4-fg"><label for="v4-w-name">礼物名称 *</label><input type="text" id="v4-w-name" name="toyTitle" autocomplete="off" required placeholder="如：拼多多恐龙贴纸 / 泡泡机"></div>
+        <div class="v4-fg"><label for="v4-w-yuan">拼多多金额（元）*</label><input type="number" id="v4-w-yuan" name="yuan" min="1" max="300" value="8" required></div>
+        <div class="v4-fg"><label for="v4-w-pts">所需积分 *</label><input type="number" id="v4-w-pts" name="pts" min="10" max="30000" value="80" required></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="big-btn big-btn--soft" data-close-dialog="v4-wish-dlg">取消</button>
+        <button type="submit" class="big-btn big-btn--orange">加入商城</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="v4-admin-dlg" closedby="any" aria-labelledby="v4-ad-t">
+    <div class="dialog-head dialog-head--mint"><h2 id="v4-ad-t">🔑 家长管理台（默认口令 1234）</h2></div>
+    <div class="dialog-body">
+      <div id="v4-ad-lock">
+        <div class="v4-fg"><label for="v4-ad-pin">输入家长口令</label><input type="password" id="v4-ad-pin" name="pin" autocomplete="off" inputmode="numeric" maxlength="8" placeholder="默认 1234"></div>
+        <p id="v4-ad-err" style="color:#dc2626; font-weight:700; margin:0 0 0.5rem;"></p>
+        <button type="button" id="v4-ad-unlock" class="big-btn big-btn--blue">解锁管理台</button>
+      </div>
+      <div id="v4-ad-main" hidden>
+        <div class="v4-fg"><label for="v4-ad-rate">积分汇率（多少积分 = 1元）</label><input type="number" id="v4-ad-rate" name="rate" min="1" max="100" value="10"></div>
+        <button type="button" id="v4-ad-save-rate" class="big-btn big-btn--blue" style="min-height:40px; margin-bottom:0.7rem;">保存汇率</button>
+        <div class="v4-fg"><label for="v4-ad-delta">手动表扬加减分</label><input type="number" id="v4-ad-delta" name="delta" value="20"></div>
+        <div class="v4-fg"><label for="v4-ad-reason">表扬原因</label><input type="text" id="v4-ad-reason" name="reason" autocomplete="off" placeholder="如：主动收拾玩具"></div>
+        <button type="button" id="v4-ad-bonus-btn" class="big-btn big-btn--green" style="min-height:40px;">确认发分</button>
+      </div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="big-btn big-btn--soft" data-close-dialog="v4-admin-dlg">关闭</button></div>
+  </dialog>
+
+  <dialog id="v4-verify-dlg" closedby="any" aria-labelledby="v4-vv-t">
+    <div class="dialog-head"><h2 id="v4-vv-t">✅ 家长核销拼多多鼓励券</h2></div>
+    <div class="dialog-body">
+      <p id="v4-vv-info" style="font-weight:800; margin-top:0;"></p>
+      <div class="v4-fg"><label for="v4-vv-pin">输入家长口令（默认 1234）</label><input type="password" id="v4-vv-pin" name="vpin" autocomplete="off" inputmode="numeric" maxlength="8"></div>
+      <p id="v4-vv-err" style="color:#dc2626; font-weight:700; margin:0;"></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" id="v4-vv-refund" class="big-btn big-btn--soft">↩️ 退回积分</button>
+      <button type="button" id="v4-vv-ok" class="big-btn big-btn--green">✅ 确认已在拼多多下单</button>
+    </div>
+  </dialog>
+
+  <!-- Classic local scripts: works directly via file:// & HTTPS -->
+  <script src="./audio-manifest.js"></script>
+  <script src="./data-courses.js"></script>
+  <script src="./labs-preschool.js"></script>
+  <script src="./app.js"></script>
+  <script src="./v4-teach-points.js"></script>
+</body>
+</html>

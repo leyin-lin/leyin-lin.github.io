@@ -1,0 +1,63 @@
+/* v4.0 Additive Styles for Grade 2 Teaching + Improvement + Pinduoduo Lego Mall */
+.v4-card {
+  background: #ffffff;
+  border: 2.5px solid #1d2432;
+  border-radius: 18px;
+  padding: 1.05rem 1.15rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 0 #d4c9b2;
+}
+.v4-card--warm { background: linear-gradient(135deg, #fff7ed 0%, #fefce8 100%); border-color: #ea580c; }
+.v4-card--mint { background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%); border-color: #16a34a; }
+.v4-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.v4-head h2, .v4-head h3 { margin: 0; }
+.v4-subtabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+.v4-subbtn {
+  flex: 1; min-width: 170px; min-height: 46px; padding: 0.5rem 0.85rem;
+  border-radius: 12px; border: 2px solid #1d2432; background: #fff; color: #1d2432;
+  font: inherit; font-weight: 800; cursor: pointer;
+}
+.v4-subbtn[aria-pressed="true"] { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+.v4-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem; }
+.v4-tile {
+  text-align: left; width: 100%; padding: 0.85rem; border-radius: 14px;
+  border: 2px solid #cbd5e1; background: #fff; color: #1d2432; font: inherit;
+  display: flex; flex-direction: column; gap: 0.35rem; cursor: pointer;
+}
+.v4-tile--active { border-color: #2563eb; background: #eff6ff; }
+.v4-tile--done { border-color: #16a34a; background: #f0fdf4; }
+.v4-tag {
+  display: inline-flex; align-items: center; padding: 0.16rem 0.55rem; border-radius: 999px;
+  font-size: 0.76rem; font-weight: 800; background: #f1f5f9; color: #1d2432;
+}
+.v4-tag--green { background: #dcfce7; color: #166534; }
+.v4-tag--purple { background: #f3e8ff; color: #6b21a8; }
+.v4-tag--orange { background: #ffedd5; color: #c2410c; }
+.v4-stage { padding: 0.95rem; border-radius: 14px; background: #f8fafc; border: 2px solid #cbd5e1; margin-top: 0.75rem; }
+.v4-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.55rem; margin: 0.65rem 0; }
+.v4-opt {
+  min-height: 46px; padding: 0.5rem 0.8rem; border-radius: 11px; border: 2px solid #475569;
+  background: #fff; color: #1d2432; font: inherit; font-weight: 800; text-align: left; cursor: pointer;
+}
+.v4-opt.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.v4-opt.is-try { background: #fff7ed; border-color: #f97316; color: #9a3412; }
+.v4-hint { padding: 0.65rem 0.85rem; border-radius: 11px; background: #fefce8; border: 2px solid #facc15; font-weight: 700; margin: 0.5rem 0; }
+.v4-fb { padding: 0.75rem 0.9rem; border-radius: 11px; font-weight: 800; margin-top: 0.6rem; }
+.v4-fb--ok { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; }
+.v4-fb--try { background: #fff7ed; border: 2px solid #fb923c; color: #9a3412; }
+.v4-stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin: 0.7rem 0; }
+.v4-stat { padding: 0.65rem; border-radius: 12px; background: #fff; border: 2px solid #e2e8f0; display: flex; flex-direction: column; gap: 0.15rem; }
+.v4-stat span { font-size: 0.78rem; color: #475569; font-weight: 700; }
+.v4-stat strong { font-size: 1.15rem; }
+.v4-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.v4-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.v4-voucher { padding: 0.7rem 0.85rem; border-radius: 12px; border: 2px solid #fdba74; background: #fff7ed; margin-bottom: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.v4-voucher--done { border-color: #86efac; background: #f0fdf4; }
+.v4-ledger { padding: 0.42rem 0.6rem; border-radius: 8px; background: #f8fafc; margin-bottom: 0.35rem; font-size: 0.86rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+.v4-fg { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.6rem; }
+.v4-fg label { font-size: 0.86rem; font-weight: 800; }
+.v4-fg input { min-height: 42px; padding: 0.45rem 0.7rem; border-radius: 10px; border: 2px solid #5c6677; font: inherit; }
+@media (max-width: 720px) {
+  .v4-stats4 { grid-template-columns: repeat(2, 1fr); }
+  .v4-two { grid-template-columns: 1fr; }
+}

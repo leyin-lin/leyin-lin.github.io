@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>初一生地史逆袭积分屋 v11.0 · 家长版 & 孩子版（十代全能迭代）</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18'%3E🧭%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="is-auth-view">
+  <a href="#main-content" class="skip-link visually-hidden">跳到主内容区</a>
+
+  <!-- ==================== SCREEN 1: AUTH PORTAL (LOGIN / REGISTER) ==================== -->
+  <section id="auth-screen" class="auth-screen" aria-label="家长版与孩子版账号登录注册大厅">
+    <div class="auth-wrap">
+      <div class="auth-hero">
+        <div class="btn-row">
+          <a href="../index.html" class="btn btn--sm" style="text-decoration:none;">🏠 全学段首页</a>
+          <span class="pill-tag pill-tag--blue">📍 初一实拍书单精准版</span>
+          <span class="pill-tag pill-tag--purple">⚡ v11.0 十代全能版</span>
+          <span class="pill-tag pill-tag--green" id="auth-mode-badge">🌐 在线畅学家庭版</span>
+          <button type="button" class="btn btn--sm theme-switch-btn" aria-label="切换护眼显示主题">☀️ 清爽浅蓝</button>
+        </div>
+        <h1>🧭 初一生地史逆袭积分屋</h1>
+        <p class="lead-text" style="margin-bottom:0.6rem;">精准同步<strong>北师大版生物（10课+实验报告册）</strong>、<strong>2024新版人教版地理（10课）</strong>、<strong>2024新版统编人教历史（8课）</strong>。集齐<strong>考试倒计时冲刺排期、28课磨耳朵电台、考点连连看与60秒闪电战、压轴大题自动踩分、动态SVG图谱、学霸段位、三套护眼主题与家长智能学情处方</strong>！</p>
+        <div class="edition-compare">
+          <div class="edition-box edition-box--child">
+            <strong>🎓 孩子版（纯净学习端）</strong>
+            <p>专注摸底诊断、28 课双轨教学与提高、全科答题考场、错题攻坚营、完成家长布置任务赚积分，提交拼多多心愿兑换申请（不可自行审批改分）。</p>
+          </div>
+          <div class="edition-box edition-box--parent">
+            <strong>👨‍👩‍👧 家长版（督学与审批端）</strong>
+            <p>支持绑定多个孩子、查看三科通关学情与青春期夸夸话术、一键审批核销孩子拼多多兑换券、管理奖励货架与汇率、布置每日任务及重置孩子密码。</p>
+          </div>
+        </div>
+        <p class="muted-text" style="margin:0.85rem 0 0; font-size:0.82rem;" id="auth-sync-hint">💡 同台电脑/平板可直接切换登录家长版与孩子版；如需手机与电脑跨设备互通，登录后点「📋 复制微信同步码」发微信给另一端粘贴即可秒同步！</p>
+        <div class="btn-row" style="margin-top:0.6rem;">
+          <button type="button" id="auth-paste-sync-btn" class="btn btn--sm btn--blue">📥 已有家庭微信同步码？点此导入账号与进度</button>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="切换登录或注册">
+          <button type="button" role="tab" id="tab-login" class="auth-tab" aria-selected="true" aria-controls="panel-login">🔑 账号登录</button>
+          <button type="button" role="tab" id="tab-register" class="auth-tab" aria-selected="false" aria-controls="panel-register">✨ 新用户注册</button>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <div class="role-toggle" role="group" aria-label="选择登录版本">
+            <button type="button" class="role-btn login-role-btn" data-role="child" aria-pressed="true">
+              🎓 我是孩子（进孩子版）
+              <span>上课 · 答题 · 攒分申请兑奖</span>
+            </button>
+            <button type="button" class="role-btn login-role-btn" data-role="parent" aria-pressed="false">
+              👨‍👩‍👧 我是家长（进家长版）
+              <span>看学情 · 布置任务 · 核销拼多多</span>
+            </button>
+          </div>
+
+          <form id="login-form">
+            <div class="fg">
+              <label for="login-username">登录账号</label>
+              <span id="login-user-hint" class="field-hint">填写注册时的手机号、姓名或拼音账号</span>
+              <input type="text" id="login-username" name="username" autocomplete="username" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="next" required minlength="2" maxlength="24" aria-describedby="login-user-hint" data-error="login-user-err" placeholder="请输入登录账号">
+              <div id="login-user-err" class="field-err"><span role="img" aria-label="错误">❌</span> 请输入 2–24 位登录账号。</div>
+            </div>
+
+            <div class="fg">
+              <label for="login-password">登录密码</label>
+              <span id="login-pw-hint" class="field-hint">至少 4 位密码（支持粘贴与浏览器自动填充）</span>
+              <div class="pw-row">
+                <input type="password" id="login-password" name="password" autocomplete="current-password" enterkeyhint="done" required minlength="4" maxlength="32" aria-describedby="login-pw-hint" data-error="login-pw-err" placeholder="请输入登录密码">
+                <button type="button" class="pw-toggle" data-toggle-pw="login-password" aria-pressed="false">👁 显示</button>
+              </div>
+              <div id="login-pw-err" class="field-err"><span role="img" aria-label="错误">❌</span> 请输入至少 4 位登录密码。</div>
+            </div>
+
+            <p id="login-err-banner" class="err-msg" role="alert"></p>
+            <button type="submit" id="login-submit-btn" class="btn btn--green btn--lg" style="width:100%; margin-top:0.45rem;">🎓 登录进入孩子版</button>
+          </form>
+
+          <p class="muted-text" style="margin:0.65rem 0 0; font-size:0.82rem;">还没有账号？点上方「✨ 新用户注册」，家长注册后自动生成 6 位家庭绑定码，也可以直接帮孩子代建账号。</p>
+
+          <div id="quick-accounts-box" class="quick-accounts" hidden>
+            <span style="font-size:0.82rem; font-weight:800; color:var(--text-muted);">⚡ 本机已注册账号（点一下自动填入账号名，仍需输入密码安全登录）：</span>
+            <div id="quick-accounts-list" class="quick-chip-list"></div>
+          </div>
+        </div>
+
+        <!-- REGISTER PANEL -->
+        <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+          <div class="role-toggle" role="group" aria-label="选择注册身份">
+            <button type="button" class="role-btn reg-role-btn" data-role="parent" aria-pressed="true">
+              👨‍👩‍👧 注册家长版账号
+              <span>自动生成 6 位家庭码 · 管理孩子</span>
+            </button>
+            <button type="button" class="role-btn reg-role-btn" data-role="child" aria-pressed="false">
+              🎓 注册孩子版账号
+              <span>可填家长家庭码立即绑定</span>
+            </button>
+          </div>
+
+          <form id="register-form">
+            <div class="fg">
+              <label for="reg-name" id="reg-name-lbl">家长称呼（如：爸爸 / 妈妈）</label>
+              <span id="reg-name-hint" class="field-hint">支持中文姓名或昵称，用于页面称呼</span>
+              <input type="text" id="reg-name" name="displayName" autocomplete="name" enterkeyhint="next" required minlength="1" maxlength="16" aria-describedby="reg-name-hint" data-error="reg-name-err" placeholder="例如：爸爸 / 妈妈">
+              <div id="reg-name-err" class="field-err"><span role="img" aria-label="错误">❌</span> 请填写 1–16 个字的称呼或昵称。</div>
+            </div>
+
+            <div class="fg">
+              <label for="reg-username">设置登录账号</label>
+              <span id="reg-user-hint" class="field-hint">2–24 位，可用手机号、拼音或简短中文（登录用，全家庭唯一）</span>
+              <input type="text" id="reg-username" name="username" autocomplete="username" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="next" required minlength="2" maxlength="24" aria-describedby="reg-user-hint" data-error="reg-user-err" placeholder="例如：baba 或 13800138000">
+              <div id="reg-user-err" class="field-err"><span role="img" aria-label="错误">❌</span> 登录账号需为 2–24 个字符。</div>
+            </div>
+
+            <div class="fg">
+              <label for="reg-password">设置登录密码</label>
+              <span id="reg-pw-hint" class="field-hint">4–32 位（密码经 SHA-256 加盐加密保存，绝不存明文）</span>
+              <div class="pw-row">
+                <input type="password" id="reg-password" name="new-password" autocomplete="new-password" enterkeyhint="done" required minlength="4" maxlength="32" aria-describedby="reg-pw-hint" data-error="reg-pw-err" placeholder="设置 4 位以上密码">
+                <button type="button" class="pw-toggle" data-toggle-pw="reg-password" aria-pressed="false">👁 显示</button>
+              </div>
+              <div id="reg-pw-err" class="field-err"><span role="img" aria-label="错误">❌</span> 请设置至少 4 位登录密码。</div>
+            </div>
+
+            <div id="reg-child-extras" hidden>
+              <div class="form-row">
+                <div class="fg">
+                  <label for="reg-grade">年级 / 班级</label>
+                  <input type="text" id="reg-grade" name="gradeLabel" autocomplete="off" maxlength="16" value="七年级" placeholder="如：七年级(2)班">
+                </div>
+                <div class="fg">
+                  <label for="reg-family-code">家长家庭绑定码（选填）</label>
+                  <input type="text" id="reg-family-code" name="familyCode" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="8" placeholder="如：JT8A2K，可先留空">
+                </div>
+              </div>
+            </div>
+
+            <p id="reg-err-banner" class="err-msg" role="alert"></p>
+            <button type="submit" id="reg-submit-btn" class="btn btn--purple btn--lg" style="width:100%; margin-top:0.35rem;">✨ 立即注册并进入家长版</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: CHILD EDITION (PURE LEARNING) ==================== -->
+  <div id="child-app" class="app-shell" hidden>
+    <header class="site-header">
+      <div class="accent-strip" aria-hidden="true"></div>
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">🎓</div>
+            <div>
+              <h1>初一生地史逆袭屋 <span class="ver-badge ver-badge--child">🎓 孩子版 v11.0</span></h1>
+              <p class="brand-sub" id="child-hdr-sub">北师大生物(10课) · 2024人教地理(10课) · 统编历史(8课)</p>
+            </div>
+          </div>
+
+          <div class="header-stats">
+            <div class="term-switcher" role="group" aria-label="切换七年级上下册">
+              <button type="button" class="term-btn" data-term="all" aria-pressed="true">七年级全年</button>
+              <button type="button" class="term-btn" data-term="up" aria-pressed="false">七上</button>
+              <button type="button" class="term-btn" data-term="down" aria-pressed="false">七下</button>
+            </div>
+            <button type="button" id="hdr-points-btn" class="stat-pill stat-pill--gold" aria-label="查看我的积分与拼多多奖励">
+              <span aria-hidden="true">🪙</span>
+              <span>积分：<strong id="stat-points">0</strong></span>
+            </button>
+            <button type="button" id="hdr-mastered-btn" class="stat-pill stat-pill--green" aria-label="查看全册通关课表">
+              <span aria-hidden="true">🏆</span>
+              <span>通关：<strong id="stat-mastered">0/28</strong></span>
+            </button>
+            <button type="button" id="hdr-wrong-btn" class="stat-pill stat-pill--amber" aria-label="打开错题攻坚营">
+              <span aria-hidden="true">🔧</span>
+              <span>待修：<strong id="stat-wrongs">0</strong></span>
+            </button>
+            <button type="button" class="stat-pill theme-switch-btn" aria-label="切换护眼显示主题">☀️ 清爽浅蓝</button>
+            <a href="../index.html" class="stat-pill" style="text-decoration:none;" aria-label="返回全学段在线首页">
+              <span aria-hidden="true">🏠</span>
+              <span>首页</span>
+            </a>
+            <button type="button" id="child-logout-btn" class="stat-pill" aria-label="退出登录或切换账号">
+              <span aria-hidden="true">🚪</span>
+              <span id="child-user-pill">切换账号</span>
+            </button>
+          </div>
+        </div>
+
+        <nav id="child-nav" class="main-nav" aria-label="孩子版学习导航">
+          <button type="button" class="nav-btn child-nav-btn" id="nav-plan" data-view="plan" aria-current="page">
+            <span class="nav-ico" aria-hidden="true">🩺</span>
+            <span class="nav-full">课表与自习</span>
+            <span class="nav-short" aria-hidden="true">课表</span>
+          </button>
+          <button type="button" class="nav-btn child-nav-btn" id="nav-classroom" data-view="classroom">
+            <span class="nav-ico" aria-hidden="true">👩‍🏫</span>
+            <span class="nav-full">私教与闪卡</span>
+            <span class="nav-short" aria-hidden="true">私教</span>
+          </button>
+          <button type="button" class="nav-btn child-nav-btn" id="nav-exam" data-view="exam">
+            <span class="nav-ico" aria-hidden="true">🎯</span>
+            <span class="nav-full">考场与压轴</span>
+            <span class="nav-short" aria-hidden="true">考场</span>
+            <span class="badge-cnt" id="nav-wrong-badge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-btn child-nav-btn" id="nav-mall" data-view="mall">
+            <span class="nav-ico" aria-hidden="true">🎁</span>
+            <span class="nav-full">勋章与拼多多</span>
+            <span class="nav-short" aria-hidden="true">兑奖</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <!-- CHILD VIEW 1: SPRINT PLANNER, POMODORO, CONTRACT & DIAGNOSTIC -->
+      <section id="view-plan" class="view-section">
+        <!-- Gen 6 (v7.0): Exam Countdown + Daily 3-Item Sprint Planner + Gen 9 Rank -->
+        <article id="child-sprint-banner" class="sprint-banner" hidden></article>
+
+        <!-- Gen 4: Parent Praise Inbox Banner -->
+        <article id="child-praise-inbox" class="praise-inbox" hidden></article>
+
+        <!-- Parent-assigned tasks banner -->
+        <article id="child-tasks-banner" class="parent-task-banner" hidden>
+          <div class="card-head-row" style="margin-bottom:0.45rem;">
+            <strong style="color:#4c1d95; font-size:1rem;">📌 家长给你布置的今日任务（完成后自动发额外积分！）</strong>
+            <span class="pill-tag pill-tag--purple" id="child-tasks-cnt">待完成 0 项</span>
+          </div>
+          <div id="child-tasks-list" class="task-list"></div>
+        </article>
+
+        <!-- Gen 4: Weekly Family Challenge Contract -->
+        <article id="child-contract-banner" class="contract-strip" hidden></article>
+
+        <!-- Gen 4: Pinned Main Pinduoduo Wish Goal Progress -->
+        <article id="child-goal-banner" class="goal-strip" hidden></article>
+
+        <!-- Gen 3: Pomodoro Focus Studio -->
+        <article id="pomo-strip" class="pomo-strip" aria-label="番茄专注自习室">
+          <div>
+            <div class="btn-row" style="margin-bottom:0.2rem;">
+              <strong style="color:#be123c; font-size:1rem;">🍅 初一番茄专注自习室（完成专注 +15 积分）</strong>
+              <span class="pill-tag pill-tag--amber" id="pomo-stats-tag">累计专注 0 分钟 · 连续打卡 1 天🔥</span>
+            </div>
+            <p class="muted-text" style="margin:0; font-size:0.84rem;">挑 15 或 25 分钟专心背书/刷课不走神，铃响立刻发分并自动记入家长周报！</p>
+          </div>
+          <div class="btn-row">
+            <span class="pomo-clock" id="pomo-clock">25:00</span>
+            <button type="button" class="btn btn--sm pomo-dur-btn" data-mins="15">15分钟</button>
+            <button type="button" class="btn btn--sm btn--blue pomo-dur-btn" data-mins="25">25分钟</button>
+            <button type="button" id="pomo-toggle-btn" class="btn btn--sm btn--green">▶ 开始专注</button>
+            <button type="button" id="pomo-reset-btn" class="btn btn--sm">重置</button>
+          </div>
+        </article>
+
+        <article class="card card--welcome">
+          <div class="welcome-grid">
+            <div>
+              <div class="btn-row" style="margin-bottom:0.4rem;">
+                <span class="pill-tag pill-tag--blue">📍 初一学校实拍书单精准版</span>
+                <span class="pill-tag pill-tag--green" id="child-bind-badge">未绑定家长</span>
+              </div>
+              <h2 id="welcome-title">你好！初一生地史不用死背，看图拆步就能逆袭！</h2>
+              <p class="lead-text">精准同步<strong>🧬 北师大版生物（10课+实验报告册）</strong>、<strong>🌍 2024新版人教版地理（10课）</strong>、<strong>🏛️ 2024新版统编人教历史（8课）</strong>。学懂课、刷考场、修错题都能攒积分，达标提交申请由家长在家长版审批兑换<strong>仅限拼多多</strong>奖励！</p>
+              <div class="btn-row">
+                <button type="button" id="start-diag-btn" class="btn btn--green btn--lg">🩺 3分钟三科温和摸底</button>
+                <button type="button" id="jump-rec-lesson-btn" class="btn btn--blue btn--lg">👩‍🏫 立刻上今日推荐第 1 课</button>
+                <button type="button" id="jump-exam-btn" class="btn btn--orange btn--lg">🎯 进全科答题考场</button>
+              </div>
+            </div>
+            <div class="level-picker-box">
+              <p class="box-title">选择我当前的学习起步模式：</p>
+              <div class="level-options" role="group" aria-label="选择学习起步目标">
+                <button type="button" class="level-opt" data-mode="catchup" aria-pressed="true">
+                  <strong>🌱 基础打底 · 补差逆袭（30–65分）</strong>
+                  <span>优先大白话+教具+3级提示打通必考基础分</span>
+                </button>
+                <button type="button" class="level-opt" data-mode="boost" aria-pressed="false">
+                  <strong>🚀 冲刺高分 · 中考提高（70–95分）</strong>
+                  <span>直击北师大实验探究、等高线/气候图与历史材料大题</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Gentle 9-Question Diagnostic -->
+        <article id="diag-card" class="card card--diag" hidden>
+          <div class="card-head-row">
+            <div class="btn-row">
+              <span class="pill-tag pill-tag--blue" id="diag-prog">第 1 / 9 题</span>
+              <span class="pill-tag pill-tag--amber" id="diag-sub">摸底检测</span>
+            </div>
+            <button type="button" id="cancel-diag-btn" class="btn btn--sm">退出摸底</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="diag-fill" style="width:0%;"></div></div>
+          <p class="gentle-banner">💡 还没学到或忘了完全没关系！直接点「还不会，帮我安排课」，绝不扣分，精准标出优先补哪几课！</p>
+          <div id="diag-stage" class="stage-box"></div>
+        </article>
+
+        <!-- Ebbinghaus Review Banner -->
+        <div id="ebbinghaus-bar" class="review-strip" hidden></div>
+
+        <!-- 28-Course Map -->
+        <article class="card">
+          <div class="card-head-row">
+            <div>
+              <h2><span aria-hidden="true">🗺️</span> 七年级上下册 生物(北师大) · 地理(人教) · 历史(统编) 全 28 课双轨地图</h2>
+              <p class="muted-text" id="plan-summary-text">🌱 基础教学通关 +30 分，🚀 初中中考提高通关 +40 分，全部 28 课配专属互动教具与本机真人女声讲解！</p>
+            </div>
+            <div class="filter-cluster">
+              <div class="chip-group" role="group" aria-label="按学科筛选">
+                <button type="button" class="chip-btn chip-sub" data-sub="all" aria-pressed="true">全部 28 课</button>
+                <button type="button" class="chip-btn chip-sub" data-sub="bio" aria-pressed="false">🧬 生物(北师大) 10 课</button>
+                <button type="button" class="chip-btn chip-sub" data-sub="geo" aria-pressed="false">🌍 地理(人教) 10 课</button>
+                <button type="button" class="chip-btn chip-sub" data-sub="his" aria-pressed="false">🏛️ 历史(统编) 8 课</button>
+              </div>
+              <div class="chip-group" role="group" aria-label="按教学或提高筛选">
+                <button type="button" class="chip-btn chip-track" data-track="all" aria-pressed="true">双轨全看</button>
+                <button type="button" class="chip-btn chip-track" data-track="teach" aria-pressed="false">🌱 基础教学</button>
+                <button type="button" class="chip-btn chip-track" data-track="boost" aria-pressed="false">🚀 培优提高</button>
+              </div>
+            </div>
+          </div>
+          <div id="today-rec-strip" class="today-plan-strip"></div>
+          <div id="course-map-grid" class="lesson-grid"></div>
+        </article>
+      </section>
+
+      <!-- CHILD VIEW 2: 1-ON-1 CLASSROOM + FLASHCARDS + GEN 7 AUDIO RADIO & CHEAT WALL -->
+      <section id="view-classroom" class="view-section" hidden>
+        <div class="subtab-bar" role="group" aria-label="切换私教课、闪卡听写与磨耳朵电台">
+          <button type="button" id="sub-cls-course-btn" class="subtab-btn" aria-pressed="true">👩‍🏫 四步私教课（动态SVG图谱）</button>
+          <button type="button" id="sub-cls-flash-btn" class="subtab-btn" aria-pressed="false">🧠 112 闪卡 & 听写纠错</button>
+          <button type="button" id="sub-cls-radio-btn" class="subtab-btn" aria-pressed="false">🎧 磨耳朵电台 & 3分钟速查墙</button>
+        </div>
+
+        <div id="pane-cls-course">
+        <div class="classroom-layout">
+          <aside class="lesson-sidebar" aria-label="初一生地史课程目录">
+            <label for="cls-search" class="side-lbl">搜索生物 / 地理 / 历史课：</label>
+            <input type="search" id="cls-search" name="lessonSearch" autocomplete="off" placeholder="如：响尾蛇、变形虫、导管、大陆架、等高线、秦汉、朱熹" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <div id="cls-lesson-list" class="side-list"></div>
+          </aside>
+
+          <div class="classroom-main">
+            <article class="card card--lesson-hero">
+              <div class="card-head-row">
+                <div>
+                  <div class="btn-row" style="margin-bottom:0.35rem;">
+                    <span class="pill-tag pill-tag--purple" id="cls-track-tag">🌱 基础教学</span>
+                    <span class="pill-tag pill-tag--blue" id="cls-sub-tag">🧬 生物(北师大)</span>
+                    <span class="pill-tag pill-tag--amber" id="cls-term-tag">七年级上册</span>
+                    <span class="pill-tag pill-tag--gold" id="cls-status-tag">学习中</span>
+                  </div>
+                  <h2 id="cls-title">课程标题</h2>
+                  <p class="muted-text" id="cls-pain" style="margin:0.2rem 0 0;">考点与版本对齐说明</p>
+                </div>
+                <div class="voice-controls">
+                  <button type="button" id="cls-play-voice-btn" class="btn btn--blue">🎧 听老师大白话讲这课</button>
+                  <button type="button" id="cls-stop-voice-btn" class="btn btn--sm" hidden>⏹ 暂停</button>
+                  <span class="voice-badge" id="cls-voice-badge">🎙️ 本机真人女声 MP3</span>
+                </div>
+              </div>
+
+              <ol class="stepper" aria-label="四步掌握法">
+                <li><button type="button" class="step-pill" data-step="1" aria-current="step"><span class="step-num">1</span><span>听讲解玩教具</span></button></li>
+                <li><button type="button" class="step-pill" data-step="2"><span class="step-num">2</span><span>3步手把手拆解</span></button></li>
+                <li><button type="button" class="step-pill" data-step="3"><span class="step-num">3</span><span>3级提示阶梯练</span></button></li>
+                <li><button type="button" class="step-pill" data-step="4"><span class="step-num">4</span><span>通关领分与总结</span></button></li>
+              </ol>
+            </article>
+
+            <article id="cls-step-1" class="card">
+              <h3><span aria-hidden="true">👀</span> 第一步：先听大白话抓核心考点，再动手操作互动教具（+10 分）</h3>
+              <div class="teacher-bubble">
+                <div class="teacher-avatar" aria-hidden="true">👩‍🏫</div>
+                <div>
+                  <p class="teacher-name">初一生地史私教老师说：</p>
+                  <p id="cls-teacher-script" class="teacher-text"></p>
+                </div>
+              </div>
+              <div class="concept-grid" id="cls-concept-cards"></div>
+              <div class="widget-wrapper">
+                <div class="card-head-row" style="margin-bottom:0.55rem;">
+                  <h4 id="cls-widget-title" style="margin:0;">🔬 互动实验 / 地图 / 时间轴教具</h4>
+                  <span class="pill-tag pill-tag--amber">点击操作，秒懂原理</span>
+                </div>
+                <div id="cls-widget-stage" class="widget-stage"></div>
+              </div>
+              <div class="step-footer">
+                <button type="button" id="step1-done-btn" class="btn btn--green btn--lg">✅ 核心考点搞懂啦！进入第二步 (+10 分) ➡</button>
+              </div>
+            </article>
+
+            <article id="cls-step-2" class="card" hidden>
+              <div class="card-head-row">
+                <h3><span aria-hidden="true">🤝</span> 第二步：把期中期末压轴题拆成 3 小步带着做（+15 分）</h3>
+                <span class="pill-tag pill-tag--blue" id="s2-prog-tag">已完成 0 / 3 小步</span>
+              </div>
+              <p class="gentle-banner" id="s2-intro-box"></p>
+              <div id="s2-steps-host" class="guided-steps-host"></div>
+              <div class="step-footer">
+                <button type="button" id="step2-back-btn" class="btn">⬅ 回看第一步</button>
+                <button type="button" id="step2-next-btn" class="btn btn--green btn--lg" hidden>🎉 拆解过关！进入第三步阶梯闯关 ➡</button>
+              </div>
+            </article>
+
+            <article id="cls-step-3" class="card" hidden>
+              <div class="card-head-row">
+                <h3><span aria-hidden="true">🪜</span> 第三步：三级温柔提示阶梯练（每答对 1 题 +10 分）</h3>
+                <span class="pill-tag pill-tag--amber" id="s3-tier-tag">第 1 / 3 题</span>
+              </div>
+              <p class="gentle-banner">💡 遇到不会的点<strong>「💡 请老师给小提示」</strong>分 3 级拆开看思路，看懂学会一样拿积分！</p>
+              <div id="s3-practice-host" class="stage-box"></div>
+              <div class="step-footer">
+                <button type="button" id="step3-back-btn" class="btn">⬅ 回看第二步</button>
+                <button type="button" id="step3-finish-btn" class="btn btn--green btn--lg" hidden>🏆 3 题全通关！领本课大积分 ➡</button>
+              </div>
+            </article>
+
+            <article id="cls-step-4" class="card card--celebrate" hidden>
+              <div class="celebrate-hero">
+                <div class="big-medal" aria-hidden="true">🏅</div>
+                <h3 id="s4-title">恭喜通关！</h3>
+                <p id="s4-desc" class="lead-text"></p>
+              </div>
+              <div class="praise-card">
+                <p class="praise-label">📌 本课高频默写金句（考前扫一眼稳拿分）：</p>
+                <p id="s4-memory-line" style="margin:0; font-weight:800; color:#1d4ed8;"></p>
+              </div>
+              <div class="btn-row" style="justify-content:center; margin-top:1rem;">
+                <button type="button" id="s4-next-btn" class="btn btn--green btn--lg">🚀 学下一节推荐课</button>
+                <button type="button" id="s4-exam-btn" class="btn btn--blue btn--lg">🎯 去考场刷套真题</button>
+                <button type="button" id="s4-mall-btn" class="btn btn--orange btn--lg">🎁 去拼多多商城看奖励</button>
+              </div>
+            </article>
+          </div>
+        </div>
+        </div>
+
+        <!-- Gen 1: Flashcards & Dictation Pane -->
+        <div id="pane-cls-flash" hidden>
+          <div class="two-col">
+            <article class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3><span aria-hidden="true">🃏</span> 112 张核心记忆闪卡（Anki 3级遗忘调度）</h3>
+                  <p class="muted-text" id="fc-prog-text">点卡片翻面背口诀，标熟每张 +3 分（每日上限 +30 分）！</p>
+                </div>
+                <div class="chip-group" role="group" aria-label="按学科筛选闪卡">
+                  <button type="button" class="chip-btn fc-sub-btn" data-sub="all" aria-pressed="true">全科</button>
+                  <button type="button" class="chip-btn fc-sub-btn" data-sub="bio" aria-pressed="false">🧬生物</button>
+                  <button type="button" class="chip-btn fc-sub-btn" data-sub="geo" aria-pressed="false">🌍地理</button>
+                  <button type="button" class="chip-btn fc-sub-btn" data-sub="his" aria-pressed="false">🏛️历史</button>
+                </div>
+              </div>
+              <div id="fc-stage-host"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3><span aria-hidden="true">✍️</span> 防错别字 · 核心术语听写默写擂台</h3>
+                  <p class="muted-text" id="dict-prog-text">覆盖全 28 课高频必写专有名词，逐字纠错（每写对 1 词 +5 分）！</p>
+                </div>
+                <button type="button" id="dict-speak-btn" class="btn btn--sm btn--blue">🔊 朗读提示</button>
+              </div>
+              <div id="dict-stage-host"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Gen 7 (v8.0): 28-Lesson Continuous Audio Radio & Exam-Eve 3-Min Cheat Wall -->
+        <div id="pane-cls-radio" hidden>
+          <div class="two-col">
+            <article class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3><span aria-hidden="true">🎧</span> 睡前磨耳朵 · 28 课真人女声连播电台</h3>
+                  <p class="muted-text">上学路上或睡前闭眼连播，支持 0.85×/1.0×/1.2× 倍速与睡前定时自动关闭，每听完 1 课 +5 分！</p>
+                </div>
+                <div class="chip-group" role="group" aria-label="按学科筛选电台歌单">
+                  <button type="button" class="chip-btn radio-sub-btn" data-sub="all" aria-pressed="true">全 28 课</button>
+                  <button type="button" class="chip-btn radio-sub-btn" data-sub="weak" aria-pressed="false">🧡 薄弱课</button>
+                  <button type="button" class="chip-btn radio-sub-btn" data-sub="bio" aria-pressed="false">🧬生物</button>
+                  <button type="button" class="chip-btn radio-sub-btn" data-sub="geo" aria-pressed="false">🌍地理</button>
+                  <button type="button" class="chip-btn radio-sub-btn" data-sub="his" aria-pressed="false">🏛️历史</button>
+                </div>
+              </div>
+              <div id="radio-stage-host"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3><span aria-hidden="true">⚡</span> 考前 3 分钟救命速查墙（全 28 课金句）</h3>
+                  <p class="muted-text">考前早读一页扫完所有必背高频结论与防踩坑口诀！</p>
+                </div>
+                <button type="button" id="print-cheat-btn" class="btn btn--sm btn--blue">🖨️ 打印救命速查表</button>
+              </div>
+              <div class="btn-row" style="margin-bottom:0.65rem;">
+                <label for="cheat-search-input" class="visually-hidden">搜索考前必背金句</label>
+                <input type="search" id="cheat-search-input" name="cheatSearch" autocomplete="off" placeholder="秒搜关键词：如 导管、大陆架、澎湖、军机处" style="flex:1; min-width:160px; min-block-size:40px; padding:0.35rem 0.65rem; border-radius:10px; border:2px solid var(--border-strong); font:inherit;">
+                <div class="chip-group" role="group" aria-label="按学科筛选速查墙">
+                  <button type="button" class="chip-btn cheat-sub-btn" data-sub="all" aria-pressed="true">全科</button>
+                  <button type="button" class="chip-btn cheat-sub-btn" data-sub="bio" aria-pressed="false">🧬生物</button>
+                  <button type="button" class="chip-btn cheat-sub-btn" data-sub="geo" aria-pressed="false">🌍地理</button>
+                  <button type="button" class="chip-btn cheat-sub-btn" data-sub="his" aria-pressed="false">🏛️历史</button>
+                </div>
+              </div>
+              <div id="cheat-wall-host" class="cheat-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHILD VIEW 3: EXAM HALL, ESSAY RUBRIC, ARCADE & MISTAKES CAMP -->
+      <section id="view-exam" class="view-section" hidden>
+        <div class="subtab-bar" role="group" aria-label="切换综合考场、压轴大题舱、闪电连连看与错题营">
+          <button type="button" id="sub-exam-btn" class="subtab-btn" aria-pressed="true">🎯 综合与限时仿真考场</button>
+          <button type="button" id="sub-essay-btn" class="subtab-btn" aria-pressed="false">📝 压轴大题评分舱 (9题)</button>
+          <button type="button" id="sub-arcade-btn" class="subtab-btn" aria-pressed="false">⚡ 连连看 & 60秒闪电战</button>
+          <button type="button" id="sub-wrong-btn" class="subtab-btn" aria-pressed="false">🔧 错题攻坚营（待修 <span id="sub-wrong-cnt">0</span>）</button>
+        </div>
+
+        <div id="pane-exam">
+          <article id="exam-setup-card" class="card">
+            <div class="card-head-row">
+              <div>
+                <h2><span aria-hidden="true">🎯</span> 初一生地史 · 综合答题闯关考场</h2>
+                <p class="muted-text">支持选择科目、七上/七下册别、题量与题型（含<strong>选择题 + 核心名词关键词填空</strong>），答对 +10 分/题，正确率≥80% 再奖 +30 分！</p>
+              </div>
+            </div>
+            <div class="config-grid">
+              <div class="fg">
+                <label for="ex-subject">考试科目</label>
+                <select id="ex-subject" name="examSubject">
+                  <option value="all">🌟 生物 + 地理 + 历史 全科模考</option>
+                  <option value="bio">🧬 生物学（北师大版 · 含实验报告册）</option>
+                  <option value="geo">🌍 地理（2024新版人教版 · 含顶尖课课练）</option>
+                  <option value="his">🏛️ 历史（2024新版统编人教版 · 含课堂精练）</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label for="ex-term">册别范围</label>
+                <select id="ex-term" name="examTerm">
+                  <option value="all">七年级全年（七上+七下）</option>
+                  <option value="up">仅考七年级上册</option>
+                  <option value="down">仅考七年级下册</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label for="ex-count">本场题量</label>
+                <select id="ex-count" name="examCount">
+                  <option value="5">⚡ 5 题快练（满分最多 +80 分）</option>
+                  <option value="10" selected>📝 10 题标准测验（满分最多 +130 分）</option>
+                  <option value="15">🏆 15 题期中期末模考（满分最多 +180 分）</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label for="ex-mode">题型模式</label>
+                <select id="ex-mode" name="examMode">
+                  <option value="mixed">✍️ 混合实战（选择 + 关键词填空默写）</option>
+                  <option value="choice">☑️ 纯选择题（快速点选）</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="start-exam-btn" class="btn btn--blue btn--lg">🚀 常规自由开考</button>
+              <button type="button" id="start-sim-exam-btn" class="btn btn--purple btn--lg">⏱️ 15分钟中考期中/期末限时仿真卷</button>
+              <span class="pill-tag pill-tag--gold" id="exam-cap-tag">今日考场还可赚：200 积分</span>
+            </div>
+          </article>
+
+          <article id="exam-stage-card" class="card" hidden>
+            <div class="card-head-row">
+              <div class="btn-row">
+                <span class="pill-tag pill-tag--blue" id="ex-live-prog">第 1 / 10 题</span>
+                <span class="pill-tag pill-tag--purple" id="ex-live-sub">科目</span>
+                <span class="pill-tag pill-tag--gold" id="ex-live-ok">已答对：0 题</span>
+                <span class="timer-pill" id="ex-live-timer" hidden>⏱️ 15:00</span>
+              </div>
+              <button type="button" id="quit-exam-btn" class="btn btn--sm">退出本场</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="ex-live-fill" style="width:0%;"></div></div>
+            <div id="ex-q-host" class="stage-box"></div>
+          </article>
+
+          <article id="exam-res-card" class="card card--celebrate" hidden>
+            <div class="card-head-row">
+              <h2><span aria-hidden="true">🏆</span> 本场生地史成绩单</h2>
+              <span class="pill-tag pill-tag--gold" id="ex-res-grade">学霸通关</span>
+            </div>
+            <div class="stat-4-grid">
+              <div class="mini-stat"><span>本场得分</span><strong id="ex-res-score">100 分</strong></div>
+              <div class="mini-stat"><span>答对题数</span><strong id="ex-res-cnt" style="color:var(--c-green);">10 / 10</strong></div>
+              <div class="mini-stat"><span>本次赚取积分</span><strong id="ex-res-pts" style="color:var(--c-orange);">+130 分</strong></div>
+              <div class="mini-stat"><span>当前总积分</span><strong id="ex-res-total">130 分</strong></div>
+            </div>
+            <div id="ex-res-review" class="review-list"></div>
+            <div class="btn-row" style="margin-top:0.85rem;">
+              <button type="button" id="ex-save-wrongs-btn" class="btn btn--orange" hidden>🔧 一键收录本场错题</button>
+              <button type="button" id="ex-retry-btn" class="btn btn--blue">🔄 再考一套新卷</button>
+              <button type="button" id="ex-go-mall-btn" class="btn btn--green">🎁 去拼多多商城看奖励</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Gen 2: Fujian Capstone Subjective Essay Scorer -->
+        <div id="pane-essays" hidden>
+          <article class="card">
+            <div class="card-head-row">
+              <div>
+                <h2><span aria-hidden="true">📝</span> 初一压轴主观大题特训舱（含历史 12 分小论文）</h2>
+                <p class="muted-text">告别只会点选择题！亲手写出实验原理、地形气候分析与历史小论文，系统按初中中考采分关键词自动打分，达标（≥60%）即奖 <strong>+35 积分</strong>！</p>
+              </div>
+              <div class="chip-group" role="group" aria-label="按学科筛选压轴大题">
+                <button type="button" class="chip-btn es-sub-btn" data-sub="all" aria-pressed="true">全部 9 题</button>
+                <button type="button" class="chip-btn es-sub-btn" data-sub="bio" aria-pressed="false">🧬生物实验 3 题</button>
+                <button type="button" class="chip-btn es-sub-btn" data-sub="geo" aria-pressed="false">🌍地理读图 3 题</button>
+                <button type="button" class="chip-btn es-sub-btn" data-sub="his" aria-pressed="false">🏛️历史材料/论文 3 题</button>
+              </div>
+            </div>
+            <div id="essay-picker-bar" class="quick-chip-list" style="margin-bottom:0.85rem;"></div>
+            <div id="essay-stage-host" class="stage-box"></div>
+          </article>
+        </div>
+
+        <!-- Gen 8 (v9.0): Cross-Subject Pair Match & 60-Sec True/False Combo Blitz -->
+        <div id="pane-arcade" hidden>
+          <div class="two-col">
+            <article class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3><span aria-hidden="true">🔗</span> 跨科高频考点“连连看配对赛”</h3>
+                  <p class="muted-text">覆盖北师大生物/2024人教地理/统编历史 30 组黄金必考配对，全消通关 +20 分！</p>
+                </div>
+                <div class="chip-group" role="group" aria-label="选择连连看专场">
+                  <button type="button" class="chip-btn match-deck-btn" data-deck="mix" aria-pressed="true">🌟 全科混搭</button>
+                  <button type="button" class="chip-btn match-deck-btn" data-deck="bio" aria-pressed="false">🧬生物</button>
+                  <button type="button" class="chip-btn match-deck-btn" data-deck="geo" aria-pressed="false">🌍地理</button>
+                  <button type="button" class="chip-btn match-deck-btn" data-deck="his" aria-pressed="false">🏛️历史</button>
+                </div>
+              </div>
+              <div id="match-stage-host"></div>
+            </article>
+
+            <article class="card">
+              <h3><span aria-hidden="true">⚡</span> 60 秒生地史是非陷阱闪电战（Combo 连击！）</h3>
+              <div id="blitz-stage-host" class="stage-box"></div>
+            </article>
+          </div>
+        </div>
+
+        <div id="pane-wrongs" hidden>
+          <article class="card">
+            <div class="card-head-row">
+              <div>
+                <h2><span aria-hidden="true">🔧</span> 初一生地史错题攻坚营（每修好 1 题 +20 积分）</h2>
+                <p class="muted-text">预置 9 道高频陷阱题 + 自动收集考场错题 + 支持<strong>手动录入学校《伴你学》/月考纸质错题</strong>，修好即彻底过关！</p>
+              </div>
+              <div class="btn-row">
+                <div class="chip-group" role="group" aria-label="按学科筛选错题">
+                  <button type="button" class="chip-btn wr-sub-btn" data-sub="all" aria-pressed="true">全科</button>
+                  <button type="button" class="chip-btn wr-sub-btn" data-sub="bio" aria-pressed="false">🧬生物</button>
+                  <button type="button" class="chip-btn wr-sub-btn" data-sub="geo" aria-pressed="false">🌍地理</button>
+                  <button type="button" class="chip-btn wr-sub-btn" data-sub="his" aria-pressed="false">🏛️历史</button>
+                </div>
+                <button type="button" id="open-custom-wrong-btn" class="btn btn--orange">＋ 录入学校月考错题</button>
+                <button type="button" id="drill-wrongs-btn" class="btn btn--green">⚡ 马上重练待修错题</button>
+              </div>
+            </div>
+            <div id="wrong-drill-box" class="stage-box" hidden style="margin-bottom:1rem;"></div>
+            <div id="wrong-grid" class="sapling-grid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHILD VIEW 4: BADGES, PINDUODUO MALL & ACCOUNT BINDING -->
+      <section id="view-mall" class="view-section" hidden>
+        <article class="card card--pdd-hero">
+          <div class="card-head-row">
+            <div>
+              <h2><span aria-hidden="true">🎁</span> 我的努力积分与拼多多奖励（仅限拼多多）</h2>
+              <p class="muted-text">积分够了就能提交拼多多兑换申请，审批和下单由家长在「👨‍👩‍👧 家长版」统一核销完成！</p>
+            </div>
+            <button type="button" id="child-add-wish-btn" class="btn btn--orange">＋ 添加我的拼多多心愿</button>
+          </div>
+          <div class="stat-4-grid">
+            <div class="mini-stat"><span>当前可用积分</span><strong id="rw-cur-pts">0 分</strong></div>
+            <div class="mini-stat"><span>折合拼多多预算</span><strong id="rw-cur-yuan" style="color:var(--c-orange);">¥ 0.0</strong></div>
+            <div class="mini-stat"><span>兑换平台约定</span><strong style="font-size:1rem; color:#9a3412;">🛍️ 仅限拼多多</strong></div>
+            <div class="mini-stat"><span>家长设定汇率</span><strong id="rw-rate-lbl" style="font-size:1rem;">10 积分 = 1 元</strong></div>
+          </div>
+          <div class="effort-rules">
+            <span>🎧 听懂微课 <strong>+10分</strong></span>
+            <span>🤝 拆步过关 <strong>+15分</strong></span>
+            <span>🌱 基础通关 <strong>+30分</strong></span>
+            <span>🚀 中考提高 <strong>+40分</strong></span>
+            <span>🎯 考场高分奖 <strong>+30分</strong></span>
+            <span>🔧 修好错题 <strong>+20分</strong></span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head-row">
+            <h3><span aria-hidden="true">🏅</span> 我的逆袭勋章墙（解锁自动发额外积分！）</h3>
+            <span class="pill-tag pill-tag--gold" id="badge-cnt-tag">已点亮 0 / 12 枚</span>
+          </div>
+          <div id="badges-grid" class="badges-grid"></div>
+        </article>
+
+        <article class="card">
+          <h3><span aria-hidden="true">🛍️</span> 拼多多指定金额奖励区（仅限拼多多）</h3>
+          <div id="rewards-grid" class="rewards-grid"></div>
+        </article>
+
+        <div class="two-col">
+          <article class="card">
+            <h3><span aria-hidden="true">🎫</span> 我的兑换申请进度（等待家长审批）</h3>
+            <div id="vouchers-host" class="voucher-list"></div>
+          </article>
+          <article class="card">
+            <h3><span aria-hidden="true">📒</span> 我的积分流水账</h3>
+            <div id="ledger-host" class="ledger-list"></div>
+          </article>
+        </div>
+
+        <!-- Child Account Binding & Preferences -->
+        <article class="card">
+          <h3><span aria-hidden="true">🔗</span> 绑定家长账号与学习小设置</h3>
+          <div class="two-col">
+            <div>
+              <p class="muted-text" id="child-bind-status-text" style="margin-bottom:0.5rem;">绑定家长后，你的学习进度、拼多多兑换申请会直接同步到家长版，家长还能给你发专属表扬加分和今日任务！</p>
+              <form id="child-bind-form" class="btn-row">
+                <label for="child-bind-code" class="visually-hidden">输入家长6位家庭绑定码</label>
+                <input type="text" id="child-bind-code" name="familyCode" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="8" placeholder="输入家长 6 位家庭码（如 JT8A2K）" style="flex:1; min-width:170px; min-block-size:44px; padding:0.4rem 0.7rem; border-radius:11px; border:2px solid var(--border-strong); font:inherit;">
+                <button type="submit" class="btn btn--purple">绑定家长</button>
+              </form>
+              <div class="btn-row" style="margin-top:0.55rem;">
+                <button type="button" id="child-copy-sync-btn" class="btn btn--sm btn--blue">📋 复制微信同步码发给爸妈</button>
+                <button type="button" id="child-paste-sync-btn" class="btn btn--sm">📥 粘贴爸妈同步码</button>
+              </div>
+            </div>
+            <div>
+              <label class="checkbox-row" for="child-eye-toggle" style="margin-bottom:0.65rem;">
+                <input type="checkbox" id="child-eye-toggle" checked>
+                <span>开启 20 分钟护眼远眺提醒</span>
+              </label>
+              <form id="child-reply-note-form" class="btn-row">
+                <label for="child-reply-note-input" class="visually-hidden">给爸爸妈妈留言学习心得</label>
+                <input type="text" id="child-reply-note-input" name="childNote" autocomplete="off" maxlength="60" placeholder="💌 给爸妈留一句打卡心得（如：今天背会了导管和筛管！）" style="flex:1; min-width:170px; min-block-size:44px; padding:0.4rem 0.7rem; border-radius:11px; border:2px solid var(--border-strong); font:inherit;">
+                <button type="submit" class="btn btn--blue btn--sm">发送给家长</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <p>初一生地史逆袭屋 · 🎓 孩子版 · 对齐北师大生物/人教地理/统编历史 · 在线畅学零付费</p>
+    </footer>
+  </div>
+
+  <!-- ==================== SCREEN 3: PARENT EDITION (SUPERVISION & APPROVAL) ==================== -->
+  <div id="parent-app" class="app-shell" hidden>
+    <header class="site-header site-header--parent">
+      <div class="accent-strip accent-strip--parent" aria-hidden="true"></div>
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-logo" style="background:linear-gradient(135deg,#ede9fe,#dbeafe); border-color:#c4b5fd;" aria-hidden="true">👨‍👩‍👧</div>
+            <div>
+              <h1>初一生地史伴学督导台 <span class="ver-badge ver-badge--parent">👨‍👩‍👧 家长版 v11.0</span></h1>
+              <p class="brand-sub" id="parent-hdr-sub">查学情 · 审拼多多兑奖 · 布置任务 · 管理家庭账号</p>
+            </div>
+          </div>
+
+          <div class="header-stats">
+            <button type="button" id="parent-copy-code-btn" class="stat-pill stat-pill--purple" aria-label="点击复制家庭绑定码">
+              <span aria-hidden="true">🔑</span>
+              <span>家庭码：<strong id="parent-hdr-code">------</strong></span>
+            </button>
+            <button type="button" id="parent-refresh-btn" class="stat-pill stat-pill--green" aria-label="刷新孩子最新进度">
+              <span aria-hidden="true">🔄</span>
+              <span>刷新数据</span>
+            </button>
+            <button type="button" class="stat-pill theme-switch-btn" aria-label="切换护眼显示主题">☀️ 清爽浅蓝</button>
+            <a href="../index.html" class="stat-pill" style="text-decoration:none;" aria-label="返回全学段在线首页">
+              <span aria-hidden="true">🏠</span>
+              <span>首页</span>
+            </a>
+            <button type="button" id="parent-logout-btn" class="stat-pill" aria-label="退出家长版或切换孩子账号">
+              <span aria-hidden="true">🚪</span>
+              <span id="parent-user-pill">切换账号</span>
+            </button>
+          </div>
+        </div>
+
+        <nav id="parent-nav" class="main-nav" aria-label="家长版管理导航">
+          <button type="button" class="nav-btn parent-nav-btn" id="pnav-overview" data-pview="overview" aria-current="page">
+            <span class="nav-ico" aria-hidden="true">📊</span>
+            <span class="nav-full">雷达与学情</span>
+            <span class="nav-short" aria-hidden="true">学情</span>
+          </button>
+          <button type="button" class="nav-btn parent-nav-btn" id="pnav-mall" data-pview="mall">
+            <span class="nav-ico" aria-hidden="true">🎫</span>
+            <span class="nav-full">拼多多与合约</span>
+            <span class="nav-short" aria-hidden="true">审批</span>
+            <span class="badge-cnt" id="pnav-pending-badge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-btn parent-nav-btn" id="pnav-tasks" data-pview="tasks">
+            <span class="nav-ico" aria-hidden="true">📋</span>
+            <span class="nav-full">布置任务与流水</span>
+            <span class="nav-short" aria-hidden="true">任务</span>
+          </button>
+          <button type="button" class="nav-btn parent-nav-btn" id="pnav-family" data-pview="family">
+            <span class="nav-ico" aria-hidden="true">🏠</span>
+            <span class="nav-full">家庭成员与同步</span>
+            <span class="nav-short" aria-hidden="true">家庭</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main tabindex="-1">
+      <!-- Child Selector Bar (Shared across parent tabs) -->
+      <div id="parent-child-bar" class="child-bar">
+        <span style="font-weight:800; color:#4c1d95;">👦👧 当前查看的孩子：</span>
+        <div id="parent-child-chips" class="chip-group"></div>
+        <button type="button" id="parent-goto-add-child-btn" class="btn btn--sm btn--purple" style="margin-left:auto;">＋ 代建孩子账号</button>
+      </div>
+
+      <!-- PARENT VIEW 1: OVERVIEW -->
+      <section id="pview-overview" class="view-section">
+        <article id="p-no-child-card" class="card card--parent-hero" hidden>
+          <h2>👋 欢迎来到家长版！先给孩子创建一个学习账号吧</h2>
+          <p class="lead-text">您还没有绑定孩子账号。您可以直接点击下方按钮<strong>一键代建孩子账号</strong>（自动绑定到您名下），或者把您的 6 位家庭绑定码 <strong id="p-empty-code">------</strong> 告诉孩子，让孩子在「新用户注册 → 孩子版」时填上即可！</p>
+          <button type="button" id="p-empty-create-btn" class="btn btn--purple btn--lg">＋ 立即帮孩子注册并绑定账号</button>
+        </article>
+
+        <div id="p-overview-body">
+          <article class="card card--parent-hero">
+            <div class="card-head-row">
+              <div>
+                <h2 id="po-title"><span aria-hidden="true">📊</span> 孩子初一生地史学情总览</h2>
+                <p class="muted-text" id="po-sub">严选对齐北师大生物 + 2024人教地理 + 统编历史 · 帮孩子把死记硬背变成看图拆解</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="po-print-btn" class="btn btn--blue">🖨️ 打印背诵默写与错题单</button>
+                <button type="button" id="po-goto-mall-btn" class="btn btn--orange">🎫 处理拼多多兑奖</button>
+              </div>
+            </div>
+            <div class="stat-4-grid">
+              <div class="mini-stat"><span>已通关课程</span><strong id="po-mastered">0 / 28 课</strong></div>
+              <div class="mini-stat"><span>可用积分 / 拼多多预算</span><strong id="po-points" style="color:var(--c-orange);">0 分 (¥0.0)</strong></div>
+              <div class="mini-stat"><span>已攻克错题 / 待修</span><strong id="po-wrongs">0 题 / 9 待修</strong></div>
+              <div class="mini-stat"><span>专注自习 / 坚持天数</span><strong id="po-days">0 分钟 / 1 天</strong></div>
+            </div>
+          </article>
+
+          <!-- Gen 10 (v11.0): Local Smart Diagnostic Prescription & Family Honor Roll -->
+          <div class="two-col">
+            <article class="card">
+              <h3><span aria-hidden="true">🧠</span> 本周智能学情诊断处方（大白话直给陪学方案）</h3>
+              <div id="po-prescription-host"></div>
+            </article>
+            <article class="card">
+              <h3><span aria-hidden="true">🏆</span> 家庭多娃学霸光荣榜（点孩子切换详情）</h3>
+              <p class="muted-text" style="margin-bottom:0.55rem;">一屏看清名下所有孩子的学霸段位、通关课数、专注时长与最高模考分！</p>
+              <div id="po-leaderboard-host" class="lb-list"></div>
+            </article>
+          </div>
+
+          <!-- Gen 5: 6-Axis Mastery Radar & 28-Lesson Heatmap + Exam Trend Chart -->
+          <div class="two-col">
+            <article class="card">
+              <h3><span aria-hidden="true">🕸️</span> 六维能力掌握雷达图 & 全 28 课掌控热力格</h3>
+              <p class="muted-text" style="margin-bottom:0.45rem;">一眼看穿三科上下册哪块最拉分！点击任意橙色/灰色格子可直接跳转去布置该课任务！</p>
+              <div id="po-radar-host"></div>
+              <div id="po-heatmap-host" class="heatmap-grid"></div>
+            </article>
+
+            <article class="card">
+              <h3><span aria-hidden="true">📈</span> 历次模考成绩趋势 & 亲子温暖夸夸留言板</h3>
+              <div id="po-trend-host" style="margin-bottom:0.85rem;"></div>
+              <hr class="soft-hr">
+              <h4 style="margin:0 0 0.45rem;">💌 给孩子发一句夸夸便签（孩子登录顶部立刻看到！）</h4>
+              <div id="po-praise-quick-chips" class="quick-chip-list" style="margin-bottom:0.55rem;"></div>
+              <form id="po-send-note-form" class="btn-row" style="margin-bottom:0.65rem;">
+                <label for="po-note-input" class="visually-hidden">给孩子写夸夸鼓励便签</label>
+                <input type="text" id="po-note-input" name="parentPraiseNote" autocomplete="off" maxlength="80" placeholder="写一句具体肯定孩子的夸夸话..." style="flex:1; min-width:170px; min-block-size:44px; padding:0.4rem 0.7rem; border-radius:11px; border:2px solid var(--border-strong); font:inherit;">
+                <button type="submit" class="btn btn--purple btn--sm">💌 发送夸夸</button>
+              </form>
+              <div id="po-notes-history" class="task-list"></div>
+            </article>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <h3><span aria-hidden="true">💬</span> 青春期初一娃尊重式夸夸话术（自动生成）</h3>
+              <div id="po-praise-list" class="praise-list"></div>
+              <div class="coach-tips">
+                <h4>📚 初一“生地史”提分 3 个抓手</h4>
+                <ol>
+                  <li><strong>生物重“北师大实验报告册+原图”</strong>：响尾蛇实验、变形虫切割、光合呼吸对照、萝卜条吸水失水、导管筛管环割、心脏与肾单位是高频压轴。</li>
+                  <li><strong>地理重“2024新版人教图感+规律”</strong>：宇宙航天、经纬网、山地等高线、海底大陆架/海沟与气候柱状图，看懂图 80% 选择题迎刃而解。</li>
+                  <li><strong>历史重“人教统编时间轴+因果”</strong>：背熟朝代顺序，用“背景→措施→影响”套答材料题与 12 分小论文。</li>
+                </ol>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3><span aria-hidden="true">📈</span> 生物 / 地理 / 历史三科进度明细</h3>
+              <div id="po-sub-bars" class="sub-bars"></div>
+              <hr class="soft-hr">
+              <h4 style="margin:0 0 0.45rem;">🧡 当前优先补洞重点课</h4>
+              <div id="po-weak-list" class="quick-chip-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARENT VIEW 2: PINDUODUO APPROVAL & REWARDS SHELF -->
+      <section id="pview-mall" class="view-section" hidden>
+        <div class="two-col">
+          <article class="card card--pdd-hero">
+            <h3><span aria-hidden="true">🎫</span> 待审批的拼多多兑换申请（仅家长可见可核销）</h3>
+            <p class="muted-text">孩子在孩子版点兑换后立即出现在这里；您在拼多多下单后点「确认核销」，或点「驳回退分」退还积分。</p>
+            <div id="pm-vouchers-host" class="voucher-list"></div>
+          </article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">⚙️</span> 家庭积分汇率 & 家长表扬加减分</h3>
+            <div class="fg">
+              <label for="pm-rate-input">家庭统一积分汇率（多少积分 = 1 元拼多多预算）</label>
+              <div class="btn-row">
+                <input type="number" id="pm-rate-input" name="pointsPerYuan" min="1" max="100" value="10" style="width:110px;">
+                <button type="button" id="pm-save-rate-btn" class="btn btn--blue">保存汇率（全家庭生效）</button>
+              </div>
+            </div>
+            <hr class="soft-hr">
+            <form id="pm-bonus-form">
+              <h4 style="margin:0 0 0.45rem;">🌟 给当前孩子手动表扬加减分</h4>
+              <div class="form-row">
+                <div class="fg">
+                  <label for="pm-bonus-delta">分数变动（正数加分，负数扣分）</label>
+                  <input type="number" id="pm-bonus-delta" name="delta" value="30" required>
+                </div>
+                <div class="fg">
+                  <label for="pm-bonus-reason">原因说明</label>
+                  <input type="text" id="pm-bonus-reason" name="reason" autocomplete="off" required placeholder="如：生物实验报告得优 +30分">
+                </div>
+              </div>
+              <button type="submit" class="btn btn--green">✅ 确认登记给该孩子</button>
+            </form>
+          </article>
+        </div>
+
+        <!-- Gen 4: Weekly Family Challenge Contract -->
+        <article class="card contract-strip">
+          <div class="card-head-row">
+            <div>
+              <h3><span aria-hidden="true">🤝</span> 签订本周家庭挑战合约（孩子达标一键领大奖！）</h3>
+              <p class="muted-text" style="margin:0;">设定本周目标课数 + 压轴大题数，孩子在孩子版实时看到倒计时进度条，达成目标立刻获得合约额外积分！</p>
+            </div>
+            <span class="pill-tag pill-tag--green" id="pm-contract-status">未签订本周合约</span>
+          </div>
+          <form id="pm-contract-form" class="config-grid" style="margin-top:0.65rem; margin-bottom:0.45rem;">
+            <div class="fg">
+              <label for="pmc-lessons">本周目标通关课数</label>
+              <input type="number" id="pmc-lessons" name="targetLessons" min="1" max="15" value="3" required>
+            </div>
+            <div class="fg">
+              <label for="pmc-essays">本周目标压轴大题数</label>
+              <input type="number" id="pmc-essays" name="targetEssays" min="0" max="9" value="1" required>
+            </div>
+            <div class="fg">
+              <label for="pmc-bonus">达标额外奖励积分</label>
+              <input type="number" id="pmc-bonus" name="bonusPoints" min="10" max="500" value="60" required>
+            </div>
+            <div class="fg" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn--green">🤝 发布 / 更新本周合约</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head-row">
+            <div>
+              <h3><span aria-hidden="true">🛍️</span> 家庭拼多多奖励货架管理（孩子版实时同步展示）</h3>
+              <p class="muted-text">内置 5 档初中生拼多多奖励 + 您和孩子添加的自定义心愿，家长可随时新增或移除自定义项。</p>
+            </div>
+            <button type="button" id="parent-add-wish-btn" class="btn btn--orange">＋ 新增拼多多奖励项</button>
+          </div>
+          <div id="pm-rewards-grid" class="rewards-grid"></div>
+        </article>
+      </section>
+
+      <!-- PARENT VIEW 3: ASSIGN TASKS & LEDGER -->
+      <section id="pview-tasks" class="view-section" hidden>
+        <div class="two-col">
+          <article class="card">
+            <h3><span aria-hidden="true">📌</span> 给当前孩子布置今日学习任务</h3>
+            <p class="muted-text">布置后孩子登录孩子版顶部会第一时间看到任务卡；通关对应课程自动完成并获赠您设置的额外积分！</p>
+            <form id="pt-task-form">
+              <div class="fg">
+                <label for="pt-lesson-select">关联课本章节（推荐选择具体一课，通关自动打卡）</label>
+                <select id="pt-lesson-select" name="targetLessonId"></select>
+              </div>
+              <div class="form-row">
+                <div class="fg">
+                  <label for="pt-task-title">任务说明（选填，留空自动用课名）</label>
+                  <input type="text" id="pt-task-title" name="title" autocomplete="off" maxlength="40" placeholder="如：今晚搞定北师大响尾蛇实验">
+                </div>
+                <div class="fg">
+                  <label for="pt-task-bonus">完成额外奖励积分</label>
+                  <input type="number" id="pt-task-bonus" name="bonusPoints" min="0" max="200" value="20" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--purple">📌 立即发布给孩子</button>
+            </form>
+            <hr class="soft-hr">
+            <h4 style="margin:0 0 0.5rem;">已布置的任务列表</h4>
+            <div id="pt-task-list" class="task-list"></div>
+          </article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">📒</span> 孩子完整积分与学习流水账</h3>
+            <p class="muted-text">每一笔上课、考场得分、错题攻克、家长表扬与拼多多兑奖均清晰可查。</p>
+            <div id="pt-ledger-host" class="ledger-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PARENT VIEW 4: FAMILY MEMBERS & SYNC -->
+      <section id="pview-family" class="view-section" hidden>
+        <div class="two-col">
+          <article class="card card--parent-hero">
+            <h3><span aria-hidden="true">🔑</span> 我的 6 位家庭绑定码与已绑定孩子</h3>
+            <p class="muted-text">孩子自己注册「孩子版」时输入下方家庭绑定码，就能自动归入您名下；也可在右侧直接由您代建账号。</p>
+            <div class="btn-row" style="margin-bottom:0.9rem;">
+              <span class="family-code-box" id="pf-code-big">------</span>
+              <button type="button" id="pf-copy-btn" class="btn btn--blue btn--sm">📋 复制绑定码</button>
+            </div>
+            <div id="pf-members-list" class="member-list"></div>
+          </article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">👶</span> 家长直接代建孩子账号（免输绑定码）</h3>
+            <form id="pf-create-child-form">
+              <div class="form-row">
+                <div class="fg">
+                  <label for="pf-c-name">孩子昵称</label>
+                  <input type="text" id="pf-c-name" name="displayName" autocomplete="name" required maxlength="16" placeholder="如：小明">
+                </div>
+                <div class="fg">
+                  <label for="pf-c-grade">年级 / 班级</label>
+                  <input type="text" id="pf-c-grade" name="gradeLabel" autocomplete="off" maxlength="16" value="七年级">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="fg">
+                  <label for="pf-c-user">孩子登录账号</label>
+                  <input type="text" id="pf-c-user" name="username" autocomplete="off" spellcheck="false" autocapitalize="none" required minlength="2" maxlength="24" placeholder="如：xiaoming">
+                </div>
+                <div class="fg">
+                  <label for="pf-c-pw">初始登录密码（4位以上）</label>
+                  <input type="text" id="pf-c-pw" name="childInitPw" autocomplete="off" required minlength="4" maxlength="32" placeholder="如：123456">
+                </div>
+              </div>
+              <button type="submit" class="btn btn--green">✨ 创建并自动绑定该孩子</button>
+            </form>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <h3><span aria-hidden="true">🔐</span> 修改家长登录密码</h3>
+            <form id="pf-change-pw-form">
+              <input type="text" id="pf-pw-username" name="username" autocomplete="username" class="visually-hidden" tabindex="-1" aria-hidden="true" value="">
+              <div class="form-row">
+                <div class="fg">
+                  <label for="pf-old-pw">当前密码</label>
+                  <input type="password" id="pf-old-pw" name="oldPassword" autocomplete="current-password" required minlength="4">
+                </div>
+                <div class="fg">
+                  <label for="pf-new-pw">新密码（4位以上）</label>
+                  <input type="password" id="pf-new-pw" name="newPassword" autocomplete="new-password" required minlength="4">
+                </div>
+              </div>
+              <button type="submit" class="btn btn--purple btn--sm">🔐 更新我的密码</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">📡</span> 跨设备微信同步与完整家庭数据备份</h3>
+            <p class="muted-text" id="pf-sync-desc">🌐 在线畅学模式：家长手机与孩子平板/电脑跨设备同步时，点下方「📋 复制微信同步码」发到微信，另一端打开网址粘贴即可同步全部账号、学情、任务与拼多多兑奖！</p>
+            <div class="btn-row" style="margin-bottom:0.5rem;">
+              <button type="button" id="pf-copy-sync-btn" class="btn btn--purple">📋 复制微信同步码</button>
+              <button type="button" id="pf-paste-sync-btn" class="btn btn--green">📥 粘贴同步码导入</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="pf-export-btn" class="btn btn--sm btn--blue">💾 导出 JSON 备份文件</button>
+              <label for="pf-import-file" class="btn btn--sm" style="cursor:pointer;">📂 导入 JSON 备份</label>
+              <input type="file" id="pf-import-file" accept="application/json" class="visually-hidden">
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>初一生地史逆袭屋 · 👨‍👩‍👧 家长版 · 多娃管理 · 拼多多核销 · 在线畅学零付费</p>
+    </footer>
+  </div>
+
+  <section id="print-sheet" aria-hidden="true"></section>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+
+  <!-- SHARED DIALOGS -->
+  <dialog id="wish-dialog" closedby="any" aria-labelledby="wd-h">
+    <div class="dlg-head">
+      <h2 id="wd-h">🛍️ 添加拼多多指定金额奖励（仅限拼多多）</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="wish-dialog">关闭</button>
+    </div>
+    <form id="wish-form" novalidate>
+      <div class="dlg-body">
+        <div class="fg"><label for="wf-name">奖励名称 *</label><input type="text" id="wf-name" name="toyTitle" autocomplete="off" required placeholder="如：拼多多高颜值中性笔 / 篮球 / 科技积木"></div>
+        <div class="form-row">
+          <div class="fg"><label for="wf-yuan">拼多多指定金额（元）*</label><input type="number" id="wf-yuan" name="yuan" min="1" max="500" value="20" required></div>
+          <div class="fg"><label for="wf-pts">所需积分 *</label><input type="number" id="wf-pts" name="points" min="10" max="50000" value="200" required></div>
+        </div>
+        <div class="fg"><label for="wf-note">拼多多选购备注（选填）</label><input type="text" id="wf-note" name="note" autocomplete="off" placeholder="仅限拼多多：例如搜“百亿补贴 20元以内”"></div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="wish-dialog">取消</button>
+        <button type="submit" class="btn btn--orange">加入家庭商城</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reset-child-pw-dialog" closedby="any" aria-labelledby="rcp-h">
+    <div class="dlg-head dlg-head--purple">
+      <h2 id="rcp-h">🔑 家长帮孩子重置登录密码</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="reset-child-pw-dialog">关闭</button>
+    </div>
+    <form id="rcp-form">
+      <div class="dlg-body">
+        <p id="rcp-info" style="margin-top:0; font-weight:700;"></p>
+        <div class="fg">
+          <label for="rcp-new-pw">设置孩子的新密码（4–32位）</label>
+          <input type="text" id="rcp-new-pw" name="resetNewPw" autocomplete="off" required minlength="4" maxlength="32" placeholder="如：123456">
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="reset-child-pw-dialog">取消</button>
+        <button type="submit" class="btn btn--purple">✅ 确认重置密码</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="eyecare-dialog" closedby="any" aria-labelledby="eye-h">
+    <div class="dlg-head">
+      <h2 id="eye-h">👀 护眼提醒 · 远眺休息 2 分钟</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="eyecare-dialog">好的</button>
+    </div>
+    <div class="dlg-body">
+      <p style="margin-top:0;">你已经专注学习 <strong>20 分钟</strong>啦！起身看看窗外远处、活动一下颈肩，大脑整理记忆效率更高！</p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn--green" data-close-dialog="eyecare-dialog">💚 休息好啦，继续加油！</button>
+    </div>
+  </dialog>
+
+  <!-- Gen 6: Exam Countdown Setup Dialog -->
+  <dialog id="exam-goal-dialog" closedby="any" aria-labelledby="eg-h">
+    <div class="dlg-head">
+      <h2 id="eg-h">⏳ 设置期中 / 期末冲刺倒计时</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="exam-goal-dialog">关闭</button>
+    </div>
+    <form id="exam-goal-form">
+      <div class="dlg-body">
+        <div class="fg">
+          <label for="eg-name">目标考试名称</label>
+          <input type="text" id="eg-name" name="examGoalName" autocomplete="off" required maxlength="24" placeholder="如：七上期中生地史考试">
+        </div>
+        <div class="fg">
+          <label for="eg-date">考试日期</label>
+          <input type="date" id="eg-date" name="examGoalDate" required>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="exam-goal-dialog">取消</button>
+        <button type="submit" class="btn btn--blue">保存倒计时</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Gen 9: Custom School Workbook / Exam Wrong Question Dialog -->
+  <dialog id="custom-wrong-dialog" closedby="any" aria-labelledby="cw-h">
+    <div class="dlg-head">
+      <h2 id="cw-h">📝 录入学校《伴你学》/ 月考纸质错题</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="custom-wrong-dialog">关闭</button>
+    </div>
+    <form id="custom-wrong-form">
+      <div class="dlg-body">
+        <div class="fg">
+          <label for="cw-sub">所属学科</label>
+          <select id="cw-sub" name="cwSubject">
+            <option value="bio">🧬 生物学（北师大版）</option>
+            <option value="geo">🌍 地理（2024人教版）</option>
+            <option value="his">🏛️ 历史（统编人教版）</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="cw-stem">错题题干 *</label>
+          <input type="text" id="cw-stem" name="cwStem" autocomplete="off" required placeholder="输入学校卷子或练习册上做错的题目">
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label for="cw-right">正确答案 *</label>
+            <input type="text" id="cw-right" name="cwRight" autocomplete="off" required placeholder="标准正确答案">
+          </div>
+          <div class="fg">
+            <label for="cw-d1">易错干扰项 1 *</label>
+            <input type="text" id="cw-d1" name="cwDistractor1" autocomplete="off" required placeholder="当时错选的项">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label for="cw-d2">干扰项 2（选填）</label>
+            <input type="text" id="cw-d2" name="cwDistractor2" autocomplete="off" placeholder="另一个迷惑项">
+          </div>
+          <div class="fg">
+            <label for="cw-explain">错因解析（选填）</label>
+            <input type="text" id="cw-explain" name="cwExplain" autocomplete="off" placeholder="一句话提醒为什么选这个">
+          </div>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="custom-wrong-dialog">取消</button>
+        <button type="submit" class="btn btn--orange">🔧 加入错题攻坚营</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Online Mode: WeChat Sync Code Dialog -->
+  <dialog id="sync-code-dialog" closedby="any" aria-labelledby="scd-h">
+    <div class="dlg-head dlg-head--purple">
+      <h2 id="scd-h">📡 家庭微信跨设备同步口令</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="sync-code-dialog">关闭</button>
+    </div>
+    <form id="sync-code-form">
+      <div class="dlg-body">
+        <p id="scd-desc" class="muted-text" style="margin-top:0;">把从另一台设备复制的 <code>G7SYNC:...</code> 同步码粘贴到下方，点击导入即可同步全部家长/孩子账号、学习进度、布置任务与拼多多兑换券！</p>
+        <div class="fg">
+          <label for="scd-textarea" id="scd-label">家庭同步口令（以 G7SYNC: 开头）</label>
+          <textarea id="scd-textarea" name="syncCode" rows="5" spellcheck="false" placeholder="在此粘贴 G7SYNC:... 同步码" style="width:100%; padding:0.65rem; border-radius:12px; border:2px solid var(--border-strong); font-family:monospace; font-size:0.84rem; resize:vertical;"></textarea>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="sync-code-dialog">取消</button>
+        <button type="button" id="scd-copy-btn" class="btn btn--blue" hidden>📋 一键复制口令</button>
+        <button type="submit" id="scd-import-btn" class="btn btn--green">✅ 确认导入同步</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./audio-manifest.js"></script>
+  <script src="./data-bio.js"></script>
+  <script src="./data-geo.js"></script>
+  <script src="./data-his.js"></script>
+  <script src="./data-g7-v6.js"></script>
+  <script src="./data-g7-v11.js"></script>
+  <script src="./widgets-g7.js"></script>
+  <script src="./auth.js"></script>
+  <script src="./v6-modules.js"></script>
+  <script src="./v11-modules.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

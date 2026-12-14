@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>人教版二年级全课本 · 乐高科普与数学屋</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23d01012'/%3E%3Crect x='3' y='10' width='22' height='13' rx='2.5' fill='%23f6c90e' stroke='%231d2432' stroke-width='2'/%3E%3Crect x='6' y='6' width='6' height='4' rx='1.5' fill='%23f6c90e' stroke='%231d2432' stroke-width='2'/%3E%3Crect x='16' y='6' width='6' height='4' rx='1.5' fill='%23f6c90e' stroke='%231d2432' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./v4-addon.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳到主内容</a>
+
+  <header class="site-header">
+    <div class="stud-strip" aria-hidden="true"></div>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-brick" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+              <rect x="3" y="9" width="22" height="14" rx="2.5" fill="#f6c90e" stroke="#1d2432" stroke-width="2"/>
+              <rect x="6" y="5" width="6" height="4" rx="1.5" fill="#f6c90e" stroke="#1d2432" stroke-width="2"/>
+              <rect x="16" y="5" width="6" height="4" rx="1.5" fill="#f6c90e" stroke="#1d2432" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <h1>人教版二年级全课本 · 乐高科普与数学屋</h1>
+            <p class="brand-sub">二上+二下全覆盖：16 个语文单元 · 17 个数学单元 · 错题修理厂（数据仅存各自设备）</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <a href="../index.html" class="stat-pill" style="text-decoration:none;" aria-label="返回全学段在线首页">
+            <span aria-hidden="true">🏠</span>
+            <span>首页</span>
+          </a>
+          <div class="term-switch" role="group" aria-label="切换上下册学期">
+            <button type="button" class="term-btn" data-term="all" aria-pressed="true">全年</button>
+            <button type="button" class="term-btn" data-term="up" aria-pressed="false">二上</button>
+            <button type="button" class="term-btn" data-term="down" aria-pressed="false">二下</button>
+          </div>
+
+          <button type="button" id="open-voice-settings-btn" class="stat-pill" aria-label="打开自然人声语音设置">
+            <span aria-hidden="true">🔊</span>
+            <span>语音设置</span>
+          </button>
+          <button type="button" id="hdr-v4-pts-btn" class="stat-pill stat-pill--gold" aria-label="打开二年级拼多多乐高玩具积分商城">
+            <span aria-hidden="true">🪙</span>
+            <span>积分：<strong id="stat-v4-pts">0</strong></span>
+          </button>
+          <button type="button" id="open-trophies-btn" class="stat-pill stat-pill--gold" aria-label="查看我的乐高成就收藏架">
+            <span aria-hidden="true">🧱</span>
+            <span>金砖：<strong id="stat-bricks">0</strong></span>
+          </button>
+          <button type="button" id="open-pending-mistakes-btn" class="stat-pill stat-pill--orange" aria-label="跳转到错题修理厂查看待修错题">
+            <span aria-hidden="true">🔧</span>
+            <span>待修：<strong id="stat-pending">0</strong></span>
+          </button>
+          <button type="button" id="open-progress-map-btn" class="stat-pill stat-pill--green" aria-label="跳转到全册通关地图查看通关进度">
+            <span aria-hidden="true">🏆</span>
+            <span>通关：<strong id="stat-mastered">0/33</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="主学习模块" class="main-nav" role="tablist">
+        <button type="button" class="tab-btn" role="tab" id="tab-map" data-tab="map" aria-selected="true" aria-controls="panel-map">
+          <span class="tab-ico" aria-hidden="true">🗺️</span>
+          <span class="tab-txt-full">全册通关地图</span>
+          <span class="tab-txt-short" aria-hidden="true">地图</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-science" data-tab="science" aria-selected="false" aria-controls="panel-science" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">🔬</span>
+          <span class="tab-txt-full">语文课本 · 乐高科普馆 (16单元)</span>
+          <span class="tab-txt-short" aria-hidden="true">语文</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-math" data-tab="math" aria-selected="false" aria-controls="panel-math" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">📐</span>
+          <span class="tab-txt-full">数学课本 · 乐高实验室 (17单元)</span>
+          <span class="tab-txt-short" aria-hidden="true">数学</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-mistakes" data-tab="mistakes" aria-selected="false" aria-controls="panel-mistakes" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">🔧</span>
+          <span class="tab-txt-full">错题修理厂</span>
+          <span class="tab-txt-short" aria-hidden="true">错题</span>
+          <span class="badge-count" id="tab-mistake-badge">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-v4mall" data-tab="v4mall" aria-selected="false" aria-controls="panel-v4mall" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">🎁</span>
+          <span class="tab-txt-full">教学提高与拼多多积分</span>
+          <span class="tab-txt-short" aria-hidden="true">提高兑奖</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-guide" data-tab="guide" aria-selected="false" aria-controls="panel-guide" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">📘</span>
+          <span class="tab-txt-full">家长指南与扩展</span>
+          <span class="tab-txt-short" aria-hidden="true">指南</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- TAB 0: FULL TEXTBOOK PROGRESS MAP -->
+    <section id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+      <div class="panel-header">
+        <div>
+          <h2><span aria-hidden="true">🗺️</span> 人教版二年级全课本 · 乐高通关地图</h2>
+          <p class="panel-desc">点任意一个单元积木砖，直接进入对应科普实验台或数学积木实验室；答对闯关题即可点亮该单元！右上角可一键只看「二上」或「二下」。</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="map-quick-drill-btn" class="btn btn--orange">⚡ 优先修理薄弱错题</button>
+        </div>
+      </div>
+
+      <article class="brick-card">
+        <h3>
+          <span aria-hidden="true">📊</span> 全册通关进度 & 薄弱单元提示
+          <span class="tag tag--purple" id="map-progress-label">0 / 33 单元已点亮</span>
+        </h3>
+        <div class="progress-track" role="progressbar" aria-label="全册单元通关进度" aria-valuemin="0" aria-valuemax="33" aria-valuenow="0" id="map-progress-bar">
+          <div class="progress-fill" id="map-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div id="map-weak-summary" class="btn-group"></div>
+      </article>
+
+      <article class="brick-card">
+        <h3>
+          <span aria-hidden="true">🔬</span> 统编/人教版二年级语文（上册 8 单元 + 下册 8 单元）
+          <span class="tag tag--blue" id="map-chinese-count">16 单元</span>
+        </h3>
+        <div id="map-chinese-grid" class="map-grid"></div>
+      </article>
+
+      <article class="brick-card">
+        <h3>
+          <span aria-hidden="true">📐</span> 人教版二年级数学（上册 8 单元 + 下册 9 单元）
+          <span class="tag tag--red" id="map-math-count">17 单元</span>
+        </h3>
+        <div id="map-math-grid" class="map-grid"></div>
+      </article>
+    </section>
+
+    <!-- TAB 1: FULL CHINESE SCIENCE READING -->
+    <section id="panel-science" role="tabpanel" aria-labelledby="tab-science" hidden>
+      <div class="panel-header">
+        <div>
+          <h2><span aria-hidden="true">🔬</span> 统编/人教版二年级语文 · 全 16 单元乐高科普阅读馆</h2>
+          <p class="panel-desc">左侧切换二上/二下全部 16 个单元（含自定义阅读拓展），每单元都有课文导读、互动乐高实验台和 3 道阅读闯关题。</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="open-add-lesson-btn" class="btn btn--purple">＋ 添加自定义课文/绘本</button>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="unit-sidebar" aria-label="语文单元目录">
+          <div class="unit-sidebar-head">
+            <label for="sci-unit-search" style="font-weight:800; font-size:0.92rem;">搜单元或课文名：</label>
+            <input type="search" id="sci-unit-search" placeholder="如：曹冲、雷雨、太空" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div id="sci-unit-list" class="unit-list"></div>
+        </aside>
+
+        <div>
+          <div class="two-col">
+            <!-- Reading Column -->
+            <article class="brick-card">
+              <h3 id="sci-title">单元标题</h3>
+              <p id="sci-lessons-hint" class="lesson-pills-hint">点选单篇课文或语文园地，切换精读内容与联动实验：</p>
+              <ul id="sci-unit-lessons" class="lesson-pills" aria-labelledby="sci-lessons-hint"></ul>
+
+              <div class="btn-group">
+                <button type="button" id="sci-pinyin-btn" class="btn btn--sm btn--yellow" aria-pressed="true">拼音：开</button>
+                <button type="button" id="sci-mark-done-btn" class="btn btn--sm btn--green">打卡已掌握</button>
+                <button type="button" id="sci-del-custom-btn" class="btn btn--sm btn--red" hidden>删除此自定义课文</button>
+              </div>
+
+              <!-- Natural Voice Storytelling Player -->
+              <div class="voice-player-bar" role="region" aria-label="课文自然人声播放器">
+                <div class="voice-player-top">
+                  <button type="button" id="sci-read-btn" class="btn btn--sm btn--blue">▶ 朗读课文</button>
+                  <button type="button" id="sci-stop-btn" class="btn btn--sm" hidden>⏹ 停止</button>
+                  <button type="button" id="sci-voice-badge" class="voice-badge" title="点击打开自然人声语音设置">🎙️ 检测语音中…</button>
+                  <div class="voice-speed-group" role="group" aria-label="调节朗读语速">
+                    <button type="button" class="speed-btn" data-speed="0.85" aria-pressed="false">0.85x 慢读</button>
+                    <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1.0x 标准</button>
+                    <button type="button" class="speed-btn" data-speed="1.15" aria-pressed="false">1.15x 流畅</button>
+                  </div>
+                </div>
+                <div id="sci-audio-progress-row" class="audio-progress-row" hidden>
+                  <span id="sci-audio-cur">0:00</span>
+                  <input type="range" id="sci-audio-seek" min="0" max="100" value="0" aria-label="拖动朗读进度">
+                  <span id="sci-audio-dur">0:00</span>
+                </div>
+              </div>
+
+              <div id="sci-passage" class="passage-box"></div>
+
+              <p style="margin: 0.45rem 0 0.3rem; font-weight: 700; font-size: 0.92rem;">点一点本单元必考词 / 知识点卡：</p>
+              <ul id="sci-keywords" class="kw-list"></ul>
+              <div id="sci-kw-explain" class="kw-explain" hidden></div>
+
+              <details class="hint-disclosure">
+                <summary>教材出处与科学/阅读共读说明</summary>
+                <p id="sci-source-note" style="margin: 0; font-size: 0.88rem;"></p>
+              </details>
+            </article>
+
+            <!-- Interactive Lab + Quiz Column -->
+            <div>
+              <article class="brick-card">
+                <h3 id="sci-lab-title">乐高互动科普实验台</h3>
+                <div id="sci-sublab-chips" class="chip-row" hidden></div>
+                <div class="visual-stage" id="sci-lab-stage"></div>
+              </article>
+
+              <article class="brick-card">
+                <h3>
+                  <span aria-hidden="true">✅</span> 本单元阅读闯关题
+                  <span class="tag tag--blue" id="sci-quiz-progress">第 1 / 3 题</span>
+                </h3>
+                <div id="sci-quiz-host" class="quiz-box"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FULL MATH LAB -->
+    <section id="panel-math" role="tabpanel" aria-labelledby="tab-math" hidden>
+      <div class="panel-header">
+        <div>
+          <h2><span aria-hidden="true">📐</span> 人教版二年级数学 · 全 17 单元乐高积木实验室</h2>
+          <p class="panel-desc">上册 8 个单元 + 下册 9 个单元全部配齐可动手操作的乐高实验台，每个单元都能无限生成变式题，答错一键收入错题本。</p>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="unit-sidebar" aria-label="数学单元目录">
+          <div class="unit-sidebar-head">
+            <label for="math-unit-search" style="font-weight:800; font-size:0.92rem;">搜数学单元或考点：</label>
+            <input type="search" id="math-unit-search" placeholder="如：角、时间、余数、克" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div id="math-unit-list" class="unit-list"></div>
+        </aside>
+
+        <div class="two-col">
+          <article class="brick-card" id="math-interactive-card"></article>
+
+          <article class="brick-card">
+            <h3>
+              <span aria-hidden="true">🎯</span> 本单元乐高出题机
+              <span class="tag tag--red" id="math-quiz-unit">单元</span>
+            </h3>
+            <div class="btn-group" style="margin-bottom: 0.65rem;">
+              <button type="button" id="math-new-quiz-btn" class="btn btn--sm btn--yellow">换一道变式题</button>
+              <button type="button" id="math-read-quiz-btn" class="btn btn--sm btn--blue">朗读题目</button>
+              <button type="button" id="math-mark-done-btn" class="btn btn--sm btn--green">打卡已掌握</button>
+            </div>
+            <div id="math-quiz-host" class="quiz-box"></div>
+            <div id="math-trap-note" class="warn-banner"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MISTAKES REPAIR WORKSHOP -->
+    <section id="panel-mistakes" role="tabpanel" aria-labelledby="tab-mistakes" hidden>
+      <div class="panel-header">
+        <div>
+          <h2><span aria-hidden="true">🔧</span> 乐高错题修理厂（全课本通用）</h2>
+          <p class="panel-desc">每道错题是一块“故障砖”，连续重做答对 2 次变成闪亮金砖！已预置 20 道覆盖二上/二下全课本的高频易错题，支持一键收错、手动录入与打印纸质卷。</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="open-add-mistake-btn" class="btn btn--red">＋ 录入新错题</button>
+          <button type="button" id="start-drill-btn" class="btn btn--orange">⚡ 重练当前筛选待修题</button>
+          <button type="button" id="print-mistakes-btn" class="btn btn--blue">🖨️ 打印错题卷</button>
+          <button type="button" id="export-json-btn" class="btn">导出备份</button>
+          <label for="import-json-input" class="btn" style="cursor: pointer;">导入备份</label>
+          <input type="file" id="import-json-input" accept="application/json" class="visually-hidden">
+        </div>
+      </div>
+
+      <article id="drill-zone" class="brick-card" hidden>
+        <h3>
+          <span aria-hidden="true">⚡</span> 错题修理台闯关中
+          <span class="tag tag--orange" id="drill-counter">第 1 / 1 题</span>
+          <button type="button" id="close-drill-btn" class="btn btn--sm" style="margin-inline-start: auto;">退出闯关</button>
+        </h3>
+        <div id="drill-host" class="quiz-box"></div>
+      </article>
+
+      <search>
+        <form id="mistake-filter-form" class="filter-bar" aria-label="筛选错题">
+          <label for="filter-term">册别</label>
+          <select id="filter-term" name="term">
+            <option value="all">全部上下册</option>
+            <option value="up">二年级上册</option>
+            <option value="down">二年级下册</option>
+          </select>
+
+          <label for="filter-subject">科目</label>
+          <select id="filter-subject" name="subject">
+            <option value="all">全部科目</option>
+            <option value="math">二年级数学</option>
+            <option value="chinese">二年级语文科普</option>
+          </select>
+
+          <label for="filter-status">状态</label>
+          <select id="filter-status" name="status">
+            <option value="all">全部状态</option>
+            <option value="pending">🔧 待修理</option>
+            <option value="fixed">⭐ 已修好</option>
+          </select>
+
+          <label for="filter-reason">错因</label>
+          <select id="filter-reason" name="reason">
+            <option value="all">全部错因</option>
+            <option value="概念没懂">概念没懂</option>
+            <option value="粗心看错题">粗心看错题</option>
+            <option value="单位混淆">单位混淆</option>
+            <option value="口诀记混">口诀记混</option>
+            <option value="运算顺序错">运算顺序错</option>
+            <option value="词语搭配错">词语搭配错</option>
+          </select>
+
+          <label for="filter-query">搜索</label>
+          <input type="search" id="filter-query" name="q" placeholder="搜单元/题干关键词" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </form>
+      </search>
+
+      <div id="mistake-list" class="mistake-grid"></div>
+    </section>
+
+    <!-- TAB 4: PARENT GUIDE -->
+    <section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="panel-header">
+        <div>
+          <h2><span aria-hidden="true">📘</span> 家长陪学与全课本扩展指南</h2>
+          <p class="panel-desc">覆盖人教版二年级全学年，未来换新学期、加中班哥哥弟弟内容、或加校内补充阅读都能平滑扩展。</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <article class="brick-card">
+          <h3><span aria-hidden="true">🗓️</span> 跟着学校进度怎么用最省心？</h3>
+          <ol style="padding-left: 1.25rem; margin: 0;">
+            <li><strong>先点右上角「二上」或「二下」</strong>：只显示孩子当前学期，界面更清爽、不干扰注意力。</li>
+            <li><strong>课前 5 分钟预习</strong>：在「通关地图」点开本周要上的语文/数学单元，动手玩乐高实验台，带着好奇心去上课。</li>
+            <li><strong>课后 5 分钟修错题</strong>：作业本上错的题点「＋ 录入新错题」，周末按单元筛选并点「🖨️ 打印错题卷」考一遍，连续答对 2 次即彻底过关。</li>
+            <li><strong>遇到课外读物/校内新课文</strong>：在语文馆右上角点「＋ 添加自定义课文/绘本」，贴进去即可带朗读、带闯关题并和全册一起存本地！</li>
+          </ol>
+        </article>
+
+        <article class="brick-card">
+          <h3><span aria-hidden="true">💾</span> 本地文件结构与数据备份</h3>
+          <ul style="padding-left: 1.25rem; margin: 0;">
+            <li><strong>本机自然人声配音（零费用）</strong>：16 篇课本精读音频已用本机 <strong>OmniVoice 神经语音</strong> 预生成为自然女声 MP3 放在 <code>audio\</code> 目录，彻底告别生硬机械音！</li>
+            <li><strong>还能克隆爸爸/妈妈的声音！</strong>：录一段 5–10 秒清晰的爸妈朗读声音，存成 <code>audio\parent_voice.wav</code>（对应文字写进 <code>audio\parent_voice.txt</code>），双击文件夹里的 <code>生成自然人声配音.bat</code>，全册 16 单元就会自动变成爸妈亲自给娃读课文！</li>
+            <li><strong>动态读数学题优化</strong>：用 <strong>Microsoft Edge</strong> 打开本网页可自动解锁微软免费 <em>晓伊 / 晓晓 (Natural)</em> 真人感朗读；也可点顶部「🔊 语音设置」随时切换声音和语速。</li>
+            <li><strong>数据持久化与防丢</strong>：错题记录、自定义课文、通关进度和金砖都保存在本地浏览器 <code>localStorage</code>，定期点「导出备份」即可保存 JSON 文件。</li>
+          </ul>
+          <div style="margin-top: 0.9rem;">
+            <button type="button" id="reset-demo-btn" class="btn btn--sm">恢复默认初始数据</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5 (v4.0): GRADE 2 TEACHING + IMPROVEMENT + PINDUODUO LEGO MALL -->
+    <section id="panel-v4mall" role="tabpanel" aria-labelledby="tab-v4mall" hidden>
+      <div id="v4-g2-root"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>依据义务教育教科书（统编/人教版）小学二年级上、下册语文（16 单元）与数学（17 单元）核心知识点整理 · 纯本地离线运行，零付费零上传。</p>
+  </footer>
+
+  <section id="print-sheet" aria-hidden="true"></section>
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+
+  <!-- MODAL 1: Add Mistake -->
+  <dialog id="add-mistake-dialog" closedby="any" aria-labelledby="add-dialog-title">
+    <div class="dialog-head">
+      <h1 id="add-dialog-title">🔧 录入二年级新错题</h1>
+      <button type="button" class="btn btn--sm" data-close-dialog="add-mistake-dialog" aria-label="关闭录入错题窗口">关闭</button>
+    </div>
+    <form id="add-mistake-form" novalidate>
+      <div class="dialog-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-term">册别 <span aria-hidden="true">*</span></label>
+            <select id="m-term" name="term" required>
+              <option value="up">二年级上册</option>
+              <option value="down">二年级下册</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-subject">科目 <span aria-hidden="true">*</span></label>
+            <select id="m-subject" name="subject" required>
+              <option value="math">二年级数学</option>
+              <option value="chinese">二年级语文科普</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="m-unit">所属单元 <span aria-hidden="true">*</span></label>
+          <input type="text" id="m-unit" name="unit" list="unit-suggestions" required placeholder="例如：二上 · 角的初步认识" aria-describedby="err-unit" enterkeyhint="next">
+          <datalist id="unit-suggestions"></datalist>
+          <span id="err-unit" class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="m-stem">原题内容 <span aria-hidden="true">*</span></label>
+          <textarea id="m-stem" name="stem" required aria-describedby="err-stem" placeholder="把作业本或试卷上的原题抄进来"></textarea>
+          <span id="err-stem" class="form-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-wrong">孩子当时写错的答案</label>
+            <input type="text" id="m-wrong" name="wrongAns" placeholder="例如：边越长角越大" enterkeyhint="next">
+          </div>
+          <div class="form-group">
+            <label for="m-answer">正确答案 <span aria-hidden="true">*</span></label>
+            <input type="text" id="m-answer" name="answer" required aria-describedby="err-answer" placeholder="例如：角的大小和边长无关" enterkeyhint="next">
+            <span id="err-answer" class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-reason">主要错因</label>
+            <select id="m-reason" name="reason">
+              <option value="概念没懂">概念没懂</option>
+              <option value="粗心看错题">粗心看错题</option>
+              <option value="单位混淆">单位混淆</option>
+              <option value="口诀记混">口诀记混</option>
+              <option value="运算顺序错">运算顺序错</option>
+              <option value="词语搭配错">词语搭配错</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-options">干扰选项（选填，逗号隔开）</label>
+            <input type="text" id="m-options" name="distractors" placeholder="例如：边越长角越大, 边越短角越小" enterkeyhint="next">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="m-explain">乐高大白话解析 <span aria-hidden="true">*</span></label>
+          <textarea id="m-explain" name="explain" required aria-describedby="err-explain" placeholder="用孩子听得懂的大白话写一句核心提醒"></textarea>
+          <span id="err-explain" class="form-error"></span>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close-dialog="add-mistake-dialog">取消</button>
+        <button type="submit" class="btn btn--red">保存到错题修理厂</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: Add Custom Reading Lesson -->
+  <dialog id="add-lesson-dialog" closedby="any" aria-labelledby="add-lesson-title">
+    <div class="dialog-head">
+      <h1 id="add-lesson-title">📖 添加自定义课文 / 课外绘本</h1>
+      <button type="button" class="btn btn--sm" data-close-dialog="add-lesson-dialog" aria-label="关闭添加课文窗口">关闭</button>
+    </div>
+    <form id="add-lesson-form" novalidate>
+      <div class="dialog-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cl-term">归属学期</label>
+            <select id="cl-term" name="term">
+              <option value="up">二年级上册</option>
+              <option value="down">二年级下册</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cl-title">课文 / 故事标题 <span aria-hidden="true">*</span></label>
+            <input type="text" id="cl-title" name="title" required aria-describedby="err-cl-title" placeholder="例如：《最大的“书”》或校内拓展阅读">
+            <span id="err-cl-title" class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cl-text">精读段落内容 <span aria-hidden="true">*</span></label>
+          <textarea id="cl-text" name="text" required aria-describedby="err-cl-text" placeholder="粘贴或输入想让孩子朗读精读的段落，支持多段换行"></textarea>
+          <span id="err-cl-text" class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="cl-tip">核心科普/阅读要点 <span aria-hidden="true">*</span></label>
+          <input type="text" id="cl-tip" name="tip" required aria-describedby="err-cl-tip" placeholder="例如：岩石像一册厚厚的书，里面的化石记录了地球历史">
+          <span id="err-cl-tip" class="form-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cl-q">配套小测题目（选填）</label>
+            <input type="text" id="cl-q" name="quizStem" placeholder="例如：课文里“最大的书”指的是什么？">
+          </div>
+          <div class="form-group">
+            <label for="cl-a">正确答案（选填）</label>
+            <input type="text" id="cl-a" name="quizAns" placeholder="例如：岩石">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cl-dist">干扰选项（选填，逗号隔开；留空则自动按问答题/填空题练习）</label>
+          <input type="text" id="cl-dist" name="quizDist" placeholder="例如：云朵, 大树, 河流">
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close-dialog="add-lesson-dialog">取消</button>
+        <button type="submit" class="btn btn--purple">加入语文科普馆</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 3: Trophies -->
+  <dialog id="collection-dialog" closedby="any" aria-labelledby="collection-dialog-title">
+    <div class="dialog-head">
+      <h1 id="collection-dialog-title">🏆 我的乐高全课本成就架</h1>
+      <button type="button" class="btn btn--sm" data-close-dialog="collection-dialog" aria-label="关闭成就架" autofocus>关闭</button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin-top: 0;">每闯过一道科普/数学题、点亮一个课本单元或修好一道错题，都能收集乐高金砖并拼装出新模型！</p>
+      <div id="trophy-grid" class="trophy-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: Confirm Reset -->
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-head">
+      <h1 id="confirm-dialog-title">确认恢复默认初始数据？</h1>
+    </div>
+    <form method="dialog">
+      <div class="dialog-body">
+        <p style="margin: 0;">这会把错题修理厂恢复为默认 20 道全课本经典易错题，清空通关打卡、自定义课文与金砖计数。建议先点「导出备份」。</p>
+      </div>
+      <div class="dialog-foot">
+        <button value="cancel" class="btn" autofocus>先不恢复</button>
+        <button value="confirm" class="btn btn--red">确认恢复</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 5: Natural Voice Settings -->
+  <dialog id="voice-dialog" closedby="any" aria-labelledby="voice-dialog-title">
+    <div class="dialog-head">
+      <h1 id="voice-dialog-title">🔊 自然人声朗读设置</h1>
+      <button type="button" class="btn btn--sm" data-close-dialog="voice-dialog" aria-label="关闭语音设置" autofocus>关闭</button>
+    </div>
+    <div class="dialog-body">
+      <div class="form-group">
+        <label for="vs-mode">语文课文朗读引擎</label>
+        <select id="vs-mode">
+          <option value="local-first">优先本机 OmniVoice 真人感录音（推荐，离线自然）</option>
+          <option value="browser-only">始终使用浏览器实时语音</option>
+        </select>
+        <span class="form-hint">16 个正式语文单元已预生成本机神经语音 MP3；数学随机题与自定义课文会自动调用浏览器最佳自然中文语音。</span>
+      </div>
+
+      <div class="form-group">
+        <label for="vs-browser-voice">浏览器实时语音音色（用于读数学题/错题/自定义课文）</label>
+        <select id="vs-browser-voice"></select>
+        <span id="vs-voice-tip" class="form-hint"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="vs-speed">默认朗读语速：<strong id="vs-speed-val">1.00x</strong></label>
+        <input type="range" id="vs-speed" min="0.75" max="1.25" step="0.05" value="1">
+      </div>
+
+      <div class="btn-group">
+        <button type="button" id="vs-test-btn" class="btn btn--sm btn--blue">▶ 试听当前浏览器音色</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 6..8 (v4.0): Pinduoduo Wish / Admin / Verify -->
+  <dialog id="v4-wish-dlg" closedby="any" aria-labelledby="v4-wd-t">
+    <div class="dialog-head"><h1 id="v4-wd-t">🛍️ 添加拼多多乐高玩具心愿</h1></div>
+    <form id="v4-wish-form" novalidate>
+      <div class="dialog-body">
+        <div class="v4-fg"><label for="v4-w-name">乐高/玩具名称 *</label><input type="text" id="v4-w-name" name="toyTitle" autocomplete="off" required placeholder="如：拼多多航天火箭积木"></div>
+        <div class="v4-fg"><label for="v4-w-yuan">拼多多指定金额（元）*</label><input type="number" id="v4-w-yuan" name="yuan" min="1" max="500" value="15" required></div>
+        <div class="v4-fg"><label for="v4-w-pts">所需积分 *</label><input type="number" id="v4-w-pts" name="pts" min="10" max="50000" value="150" required></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" data-close-dialog="v4-wish-dlg">取消</button>
+        <button type="submit" class="btn btn--orange">加入乐高商城</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="v4-admin-dlg" closedby="any" aria-labelledby="v4-ad-t">
+    <div class="dialog-head"><h1 id="v4-ad-t">🔑 家长管理台（默认口令 1234）</h1></div>
+    <div class="dialog-body">
+      <div id="v4-ad-lock">
+        <div class="v4-fg"><label for="v4-ad-pin">输入家长口令</label><input type="password" id="v4-ad-pin" name="pin" autocomplete="off" inputmode="numeric" maxlength="8" placeholder="默认 1234"></div>
+        <p id="v4-ad-err" style="color:#dc2626; font-weight:700; margin:0 0 0.5rem;"></p>
+        <button type="button" id="v4-ad-unlock" class="btn btn--blue">解锁管理台</button>
+      </div>
+      <div id="v4-ad-main" hidden>
+        <div class="v4-fg"><label for="v4-ad-rate">积分汇率（多少积分 = 1元）</label><input type="number" id="v4-ad-rate" name="rate" min="1" max="100" value="10"></div>
+        <button type="button" id="v4-ad-save-rate" class="btn btn--sm btn--blue" style="margin-bottom:0.7rem;">保存汇率</button>
+        <div class="v4-fg"><label for="v4-ad-delta">手动表扬加减分</label><input type="number" id="v4-ad-delta" name="delta" value="20"></div>
+        <div class="v4-fg"><label for="v4-ad-reason">表扬原因</label><input type="text" id="v4-ad-reason" name="reason" autocomplete="off" placeholder="如：数学单元测试 98 分"></div>
+        <button type="button" id="v4-ad-bonus-btn" class="btn btn--sm btn--green">确认发分</button>
+      </div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn" data-close-dialog="v4-admin-dlg">关闭</button></div>
+  </dialog>
+
+  <dialog id="v4-verify-dlg" closedby="any" aria-labelledby="v4-vv-t">
+    <div class="dialog-head"><h1 id="v4-vv-t">✅ 家长核销拼多多乐高兑换券</h1></div>
+    <div class="dialog-body">
+      <p id="v4-vv-info" style="font-weight:800; margin-top:0;"></p>
+      <div class="v4-fg"><label for="v4-vv-pin">输入家长口令（默认 1234）</label><input type="password" id="v4-vv-pin" name="vpin" autocomplete="off" inputmode="numeric" maxlength="8"></div>
+      <p id="v4-vv-err" style="color:#dc2626; font-weight:700; margin:0;"></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" id="v4-vv-refund" class="btn btn--sm">↩️ 退回积分</button>
+      <button type="button" id="v4-vv-ok" class="btn btn--green">✅ 确认已在拼多多下单</button>
+    </div>
+  </dialog>
+
+  <!-- Classic local scripts: works directly via file:// with zero CORS errors -->
+  <script src="./audio-manifest.js"></script>
+  <script src="./data-chinese.js"></script>
+  <script src="./data-chinese-lessons.js"></script>
+  <script src="./data-math.js"></script>
+  <script src="./labs-chinese.js"></script>
+  <script src="./labs-math.js"></script>
+  <script src="./app.js"></script>
+  <script src="./v4-teach-points.js"></script>
+</body>
+</html>

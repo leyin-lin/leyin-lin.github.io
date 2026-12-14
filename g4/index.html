@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>四年级全课本学霸屋 · 人教语文 & 北师大数学 & 仁爱英语 · 拼多多积分兑玩具</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18'%3E🏆%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳到主内容</a>
+
+  <header class="site-header">
+    <div class="accent-strip" aria-hidden="true"></div>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">🚀</div>
+          <div>
+            <h1>四年级全课本学霸积分屋</h1>
+            <p class="brand-sub">语文人教版（16单元）· 数学北师大版（14单元）· 英语仁爱版（24单元）· 答题换拼多多玩具</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <a href="../index.html" class="stat-pill" style="text-decoration:none;" aria-label="返回全学段在线首页">
+            <span aria-hidden="true">🏠</span>
+            <span>首页</span>
+          </a>
+          <div class="term-switch" role="group" aria-label="切换四年级上下册">
+            <button type="button" class="term-btn" data-term="all" aria-pressed="true">全年</button>
+            <button type="button" class="term-btn" data-term="up" aria-pressed="false">四上</button>
+            <button type="button" class="term-btn" data-term="down" aria-pressed="false">四下</button>
+          </div>
+
+          <button type="button" id="hdr-points-btn" class="stat-pill stat-pill--gold" aria-label="打开拼多多玩具积分兑换商城">
+            <span aria-hidden="true">🪙</span>
+            <span>积分：<strong id="stat-points">0</strong></span>
+          </button>
+          <button type="button" id="hdr-pending-btn" class="stat-pill stat-pill--orange" aria-label="查看待攻克错题">
+            <span aria-hidden="true">🔧</span>
+            <span>待修：<strong id="stat-pending">0</strong></span>
+          </button>
+          <button type="button" id="hdr-mastered-btn" class="stat-pill stat-pill--green" aria-label="查看全册掌握进度">
+            <span aria-hidden="true">🏆</span>
+            <span>已掌握：<strong id="stat-mastered">0/54</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="主功能导航">
+        <button type="button" class="tab-btn" role="tab" id="tab-map" data-tab="map" aria-selected="true" aria-controls="panel-map">
+          <span class="tab-ico" aria-hidden="true">🗺️</span>
+          <span class="tab-full">全册地图</span>
+          <span class="tab-short" aria-hidden="true">地图</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-exam" data-tab="exam" aria-selected="false" aria-controls="panel-exam" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">📝</span>
+          <span class="tab-full">答题与错题</span>
+          <span class="tab-short" aria-hidden="true">答题</span>
+          <span class="badge-cnt" id="tab-mistake-badge">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-chinese" data-tab="chinese" aria-selected="false" aria-controls="panel-chinese" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">📖</span>
+          <span class="tab-full">语文·人教版</span>
+          <span class="tab-short" aria-hidden="true">语文</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-math" data-tab="math" aria-selected="false" aria-controls="panel-math" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">📐</span>
+          <span class="tab-full">数学·北师大</span>
+          <span class="tab-short" aria-hidden="true">数学</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-english" data-tab="english" aria-selected="false" aria-controls="panel-english" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">🔤</span>
+          <span class="tab-full">英语·仁爱版</span>
+          <span class="tab-short" aria-hidden="true">英语</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-mall" data-tab="mall" aria-selected="false" aria-controls="panel-mall" tabindex="-1">
+          <span class="tab-ico" aria-hidden="true">🎁</span>
+          <span class="tab-full">拼多多商城</span>
+          <span class="tab-short" aria-hidden="true">兑玩具</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- TAB 0: PROGRESS MAP + NEXT TOY GOAL -->
+    <section id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+      <div class="panel-head">
+        <div>
+          <h2><span aria-hidden="true">🗺️</span> 四年级语数英全册通关地图 · 答题掌握换积分</h2>
+          <p class="panel-desc">语文人教版（16单元）+ 数学北师大版（14单元）+ 英语仁爱版（24单元）全 54 单元同步；答题、掌握单元、修错题全能赚积分，兑换<strong>仅限拼多多</strong>指定金额玩具！</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="map-go-exam-btn" class="btn btn--blue">📝 立刻开始答题闯关</button>
+          <button type="button" id="map-go-mall-btn" class="btn btn--orange">🎁 拼多多玩具商城</button>
+        </div>
+      </div>
+
+      <article class="card card--goal">
+        <div class="goal-top">
+          <div>
+            <h3><span aria-hidden="true">🎯</span> 距离下一个拼多多玩具目标</h3>
+            <p id="map-goal-desc" style="margin:0.15rem 0 0; font-weight:700; color:var(--text-muted);">开始答题赚积分吧！</p>
+          </div>
+          <span class="tag tag--gold" id="map-progress-tag">已掌握 0 / 54 单元</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="下一档拼多多玩具积分进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="map-goal-bar">
+          <div class="progress-fill" id="map-goal-fill" style="width:0%;"></div>
+        </div>
+        <div class="rules-strip">
+          <span>📝 考场/单元答对：<strong>+10 分/题</strong></span>
+          <span>🌟 考场正确率≥80%：<strong>额外 +30 分</strong></span>
+          <span>🏆 首次掌握单元：<strong>+50 分/单元</strong></span>
+          <span>🔧 修好错题：<strong>+25 分/题</strong></span>
+          <span>🛍️ 兑换限定：<strong>仅限拼多多选品</strong></span>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><span aria-hidden="true">📖</span> 四年级语文 · 统编人教版（上册 8 + 下册 8） <span class="tag tag--blue" id="map-ch-cnt">16 单元</span></h3>
+        <div id="map-chinese-grid" class="map-grid"></div>
+      </article>
+
+      <article class="card">
+        <h3><span aria-hidden="true">📐</span> 四年级数学 · 北师大版（上册 8 + 下册 6） <span class="tag tag--red" id="map-ma-cnt">14 单元</span></h3>
+        <div id="map-math-grid" class="map-grid"></div>
+      </article>
+
+      <article class="card">
+        <h3><span aria-hidden="true">🔤</span> 四年级英语 · 仁爱科普版（上册 12 + 下册 12） <span class="tag tag--purple" id="map-en-cnt">24 单元</span></h3>
+        <div id="map-english-grid" class="map-grid"></div>
+      </article>
+    </section>
+
+    <!-- TAB 1: EXAM ARENA & MISTAKES WORKSHOP -->
+    <section id="panel-exam" role="tabpanel" aria-labelledby="tab-exam" hidden>
+      <div class="exam-subtabs" role="group" aria-label="切换答题考场与错题攻坚营">
+        <button type="button" id="subtab-exam-btn" class="subtab-btn" aria-pressed="true">🎯 全科综合答题闯关考场（赚拼多多积分）</button>
+        <button type="button" id="subtab-mistakes-btn" class="subtab-btn" aria-pressed="false">🔧 错题攻坚营（待修 <span id="subtab-pending-cnt">0</span> 题 · 修好+25分）</button>
+      </div>
+
+      <!-- SUB-VIEW A: COMPREHENSIVE EXAM HALL -->
+      <div id="view-exam-hall">
+        <article id="exam-setup-card" class="card card--exam-setup">
+          <h2><span aria-hidden="true">🎯</span> 四年级全科综合答题闯关考场</h2>
+          <p class="panel-desc" style="margin-bottom:0.9rem;">自由选择科目、册别、题量与题型（含<strong>选择题 + 仁爱英语手写拼写 + 北师大数学填空</strong>），交卷自动判分结算拼多多积分，答错题支持一键收入错题营！</p>
+
+          <div class="exam-config-grid">
+            <div class="fg">
+              <label for="ex-subject">选择答题科目</label>
+              <select id="ex-subject">
+                <option value="all">🌟 语数英全科混合大闯关</option>
+                <option value="english">🔤 英语 · 仁爱版（单词+拼写+语法）</option>
+                <option value="math">📐 数学 · 北师大版（运算律+数对+方程等）</option>
+                <option value="chinese">📖 语文 · 人教版（古诗文+科普+阅读）</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="ex-term">选择册别范围</label>
+              <select id="ex-term">
+                <option value="all">四年级全年（上+下册）</option>
+                <option value="up">仅考四年级上册</option>
+                <option value="down">仅考四年级下册</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="ex-count">本场题量</label>
+              <select id="ex-count">
+                <option value="5">⚡ 5 题快练（满分最多 +80 分）</option>
+                <option value="10" selected>📝 10 题标准测验（满分最多 +130 分）</option>
+                <option value="15">🏆 15 题学霸大考（满分最多 +180 分）</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="ex-mode">题型偏好</label>
+              <select id="ex-mode">
+                <option value="mixed">✍️ 混合实战（选择 + 英语拼写/数学填空）</option>
+                <option value="choice">☑️ 纯选择题（快速点选）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:0.4rem;">
+            <button type="button" id="start-exam-btn" class="btn btn--blue" style="min-width:210px; font-size:1.02rem;">🚀 立刻开始答题闯关！</button>
+            <span class="tag tag--gold" id="exam-daily-cap-tag">今日考场还可赚：200 积分</span>
+          </div>
+        </article>
+
+        <!-- Active Exam Question Stage -->
+        <article id="exam-stage-card" class="card" hidden>
+          <div class="goal-top">
+            <div class="btn-row">
+              <span class="tag tag--blue" id="ex-live-prog">第 1 / 10 题</span>
+              <span class="tag tag--purple" id="ex-live-badge">学科</span>
+              <span class="tag tag--gold" id="ex-live-score">已答对：0 题</span>
+            </div>
+            <button type="button" id="quit-exam-btn" class="btn btn--sm">退出本场</button>
+          </div>
+          <div class="progress-track" style="height:12px; margin-bottom:0.85rem;">
+            <div class="progress-fill" id="ex-live-fill" style="width:0%;"></div>
+          </div>
+          <div id="ex-question-host" class="quiz-box"></div>
+        </article>
+
+        <!-- Exam Result Report Card -->
+        <article id="exam-result-card" class="card card--goal" hidden>
+          <div class="goal-top">
+            <h2><span aria-hidden="true">🏆</span> 本场答题成绩单</h2>
+            <span class="tag tag--gold" id="ex-res-grade">学霸通关</span>
+          </div>
+          <div class="pdd-summary-grid" style="margin-bottom:0.85rem;">
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">本场得分</span><strong class="pdd-stat-val" id="ex-res-score">100 分</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">答对题数</span><strong class="pdd-stat-val" style="color:var(--c-green);" id="ex-res-correct">10 / 10</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">本次赚取积分</span><strong class="pdd-stat-val" style="color:var(--c-orange);" id="ex-res-points">+130 分</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">当前总积分</span><strong class="pdd-stat-val" id="ex-res-total-pts">130 分</strong></div>
+          </div>
+          <div id="ex-res-review" class="review-list"></div>
+          <div class="btn-row" style="margin-top:0.85rem;">
+            <button type="button" id="ex-save-wrongs-btn" class="btn btn--orange" hidden>🔧 将本场错题一键收入错题营</button>
+            <button type="button" id="ex-retry-btn" class="btn btn--blue">🔄 再考一套新卷</button>
+            <button type="button" id="ex-go-mall-btn" class="btn btn--green">🎁 去拼多多商城兑玩具</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- SUB-VIEW B: MISTAKES WORKSHOP -->
+      <div id="view-mistakes-hall" hidden>
+        <div class="panel-head">
+          <div>
+            <h2><span aria-hidden="true">🔧</span> 四年级全科错题攻坚营（修好每题 +25 积分）</h2>
+            <p class="panel-desc">已预置 20 道语文人教版 + 数学北师大版 + 英语仁爱版高频易错题；每题连对 2 次彻底掌握，立刻发放 <strong>+25 积分</strong>！</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="open-add-mistake-btn" class="btn btn--red">＋ 录入新错题</button>
+            <button type="button" id="start-drill-btn" class="btn btn--orange">⚡ 重练待修错题</button>
+            <button type="button" id="print-mistakes-btn" class="btn btn--blue">🖨️ 打印错题卷</button>
+          </div>
+        </div>
+
+        <article id="drill-zone" class="card" hidden>
+          <div class="goal-top">
+            <h3><span aria-hidden="true">⚡</span> 错题攻坚闯关中 <span class="tag tag--orange" id="drill-counter">1 / 1</span></h3>
+            <button type="button" id="close-drill-btn" class="btn btn--sm">退出闯关</button>
+          </div>
+          <div id="drill-host" class="quiz-box"></div>
+        </article>
+
+        <form id="mistake-filter-form" class="filter-bar" aria-label="筛选错题">
+          <label for="f-term">册别</label>
+          <select id="f-term"><option value="all">全年</option><option value="up">四年级上册</option><option value="down">四年级下册</option></select>
+          <label for="f-sub">科目</label>
+          <select id="f-sub">
+            <option value="all">全部科目</option>
+            <option value="math">数学·北师大版</option>
+            <option value="chinese">语文·人教版</option>
+            <option value="english">英语·仁爱版</option>
+          </select>
+          <label for="f-status">状态</label>
+          <select id="f-status"><option value="all">全部</option><option value="pending">🔧 待攻克</option><option value="fixed">⭐ 已掌握</option></select>
+          <label for="f-query">搜索</label>
+          <input type="search" id="f-query" placeholder="搜题干或单元" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </form>
+
+        <div id="mistake-list" class="mistake-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHINESE (PEP 16 UNITS) -->
+    <section id="panel-chinese" role="tabpanel" aria-labelledby="tab-chinese" hidden>
+      <div class="panel-head">
+        <div>
+          <h2><span aria-hidden="true">📖</span> 四年级语文 · 统编人教版精读与阅读闯关</h2>
+          <p class="panel-desc">点选每篇单课或语文园地切换精读与考点；本单元答对 2 题自动点亮掌握（+50 积分）！</p>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="sidebar" aria-label="四年级语文单元列表">
+          <label for="ch-search" class="side-lbl">搜课文或单元：</label>
+          <input type="search" id="ch-search" placeholder="如：观潮、蝙蝠、纳米、王戎" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <div id="ch-unit-list" class="unit-list"></div>
+        </aside>
+
+        <div class="two-col">
+          <article class="card">
+            <h3 id="ch-title">单元标题</h3>
+            <p class="pills-hint">点选单篇课文或语文园地切换精读与考点：</p>
+            <ul id="ch-lesson-pills" class="lesson-pills"></ul>
+
+            <div class="voice-bar">
+              <button type="button" id="ch-read-btn" class="btn btn--sm btn--blue">▶ 朗读课文</button>
+              <button type="button" id="ch-stop-btn" class="btn btn--sm" hidden>⏹ 停止</button>
+              <span id="ch-voice-info" class="tag tag--blue">🎙️ 本机自然人声</span>
+              <button type="button" id="ch-master-btn" class="btn btn--sm btn--green" style="margin-inline-start:auto;">🏆 验收掌握 (+50分)</button>
+            </div>
+
+            <div id="ch-passage" class="passage-box"></div>
+
+            <p style="margin:0.5rem 0 0.35rem; font-weight:800; font-size:0.9rem;">点一点核心考点 / 古诗文重点：</p>
+            <ul id="ch-keywords" class="kw-list"></ul>
+            <div id="ch-kw-explain" class="kw-explain" hidden></div>
+          </article>
+
+          <div>
+            <article class="card">
+              <h3 id="ch-lab-title">🔬 语文科普 / 考点互动台</h3>
+              <div id="ch-lab-stage"></div>
+            </article>
+
+            <article class="card">
+              <h3><span aria-hidden="true">✅</span> 本单元阅读闯关题（答对 +10 积分） <span class="tag tag--blue" id="ch-quiz-prog">第 1 / 3 题</span></h3>
+              <div id="ch-quiz-host" class="quiz-box"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MATH (BS EDITION 14 UNITS) -->
+    <section id="panel-math" role="tabpanel" aria-labelledby="tab-math" hidden>
+      <div class="panel-head">
+        <div>
+          <h2><span aria-hidden="true">📐</span> 四年级数学 · 北师大版互动实验室（全 14 单元）</h2>
+          <p class="panel-desc">同步北师大版全册（含乘法分配律、数对、负数、小数点搬家、方程天平、平均数）；无限变式答题，掌握单元领 <strong>+50 积分</strong>！</p>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="sidebar" aria-label="北师大四年级数学单元列表">
+          <label for="ma-search" class="side-lbl">搜北师大数学考点：</label>
+          <input type="search" id="ma-search" placeholder="如：分配律、数对、负数、方程" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <div id="ma-unit-list" class="unit-list"></div>
+        </aside>
+
+        <div class="two-col">
+          <article class="card" id="ma-lab-card"></article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">🎯</span> 北师大变式出题机（答对 +10 积分） <span class="tag tag--red" id="ma-quiz-unit">单元</span></h3>
+            <div class="btn-row" style="margin-bottom:0.7rem;">
+              <button type="button" id="ma-new-quiz-btn" class="btn btn--sm btn--yellow">🔄 换一道变式题</button>
+              <button type="button" id="ma-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+50分)</button>
+            </div>
+            <div id="ma-quiz-host" class="quiz-box"></div>
+            <div id="ma-trap-note" class="warn-box"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ENGLISH (REN'AI / 仁爱科普版 24 UNITS) -->
+    <section id="panel-english" role="tabpanel" aria-labelledby="tab-english" hidden>
+      <div class="panel-head">
+        <div>
+          <h2><span aria-hidden="true">🔤</span> 四年级英语 · 仁爱科普版（上册 12 + 下册 12 = 24 单元）</h2>
+          <p class="panel-desc">每个单元含<strong>发音单词卡、重点情景对话、动手单词拼写擂台</strong>和<strong>单元答题闯关</strong>；答对赚 <strong>+10 积分</strong>，掌握单元再奖 <strong>+50 积分</strong>！</p>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="sidebar" aria-label="仁爱版四年级英语单元列表">
+          <label for="en-search" class="side-lbl">搜英语单元或单词：</label>
+          <input type="search" id="en-search" placeholder="如：Weather、time、apple、swim" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <div id="en-unit-list" class="unit-list"></div>
+        </aside>
+
+        <div class="two-col">
+          <article class="card">
+            <div class="goal-top">
+              <h3 id="en-title">Unit 1</h3>
+              <button type="button" id="en-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+50分)</button>
+            </div>
+            <p class="pills-hint">点任意单词卡立即标准英语发声跟读：</p>
+            <div id="en-word-grid" class="word-grid"></div>
+
+            <h3 style="margin-top:0.9rem;"><span aria-hidden="true">💬</span> 课本核心对话（点一下听英语朗读）</h3>
+            <div id="en-dialogues" class="dialogue-list"></div>
+          </article>
+
+          <div>
+            <article class="card">
+              <div class="goal-top">
+                <h3><span aria-hidden="true">⌨️</span> 单词拼写答题擂台</h3>
+                <button type="button" id="en-spell-next-btn" class="btn btn--sm btn--yellow">换个单词</button>
+              </div>
+              <div id="en-spell-host" class="spell-box"></div>
+            </article>
+
+            <article class="card">
+              <h3><span aria-hidden="true">✅</span> 本单元仁爱英语闯关题（答对 +10 积分） <span class="tag tag--purple" id="en-quiz-prog">第 1 / 3 题</span></h3>
+              <div id="en-quiz-host" class="quiz-box"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PINDUODUO-ONLY TOY REWARDS MALL -->
+    <section id="panel-mall" role="tabpanel" aria-labelledby="tab-mall" hidden>
+      <div class="panel-head">
+        <div>
+          <h2><span aria-hidden="true">🎁</span> 拼多多玩具积分兑换商城（仅限拼多多）</h2>
+          <p class="panel-desc">语数英答题掌握知识赚积分 → 满额提交拼多多兑换券 → 爸爸妈妈输家长口令核销并在拼多多下单买回奖励！</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="open-add-wish-btn" class="btn btn--orange">＋ 添加拼多多玩具心愿</button>
+          <button type="button" id="open-parent-admin-btn" class="btn btn--purple">🔑 家长管理（调汇率/手动加分）</button>
+        </div>
+      </div>
+
+      <article class="card card--pdd-banner">
+        <div class="pdd-summary-grid">
+          <div class="pdd-stat-box"><span class="pdd-stat-lbl">当前可用积分</span><strong class="pdd-stat-val" id="mall-cur-points">0 分</strong></div>
+          <div class="pdd-stat-box"><span class="pdd-stat-lbl">折合拼多多预算</span><strong class="pdd-stat-val" style="color:var(--c-red);" id="mall-cur-yuan">¥ 0.0</strong></div>
+          <div class="pdd-stat-box"><span class="pdd-stat-lbl">兑换平台限定规则</span><strong class="pdd-stat-val" style="font-size:1.05rem; color:#9a3412;">🛍️ 仅限拼多多选品下单</strong></div>
+          <div class="pdd-stat-box"><span class="pdd-stat-lbl">当前积分汇率</span><strong class="pdd-stat-val" style="font-size:1.05rem;" id="mall-rate-label">10 积分 = 1 元</strong></div>
+        </div>
+        <p class="pdd-notice">💡 安全与防作弊说明：孩子点「申请兑换」后立刻锁定扣分并生成<strong>拼多多兑换凭证</strong>；本网页纯本地运行不直接扣款，由家长核验凭证并输入 4 位家长口令（默认 <code>1234</code>，可在家长管理里修改）后，在拼多多 App 为孩子选购对应金额以内的玩具！</p>
+      </article>
+
+      <article class="card">
+        <h3><span aria-hidden="true">🧸</span> 指定金额玩具兑换区（仅限拼多多 · 可自定义心愿单）</h3>
+        <div id="mall-items-grid" class="mall-grid"></div>
+      </article>
+
+      <div class="two-col">
+        <article class="card">
+          <h3><span aria-hidden="true">🎫</span> 我的拼多多玩具兑换券（待核销 / 已兑现）</h3>
+          <div id="voucher-list" class="voucher-list"></div>
+        </article>
+
+        <article class="card">
+          <h3><span aria-hidden="true">📒</span> 积分收支明细流水账</h3>
+          <div id="ledger-list" class="ledger-list"></div>
+          <div class="btn-row" style="margin-top:0.85rem;">
+            <button type="button" id="export-data-btn" class="btn btn--sm">导出全部积分与错题备份</button>
+            <label for="import-data-input" class="btn btn--sm" style="cursor:pointer;">导入备份</label>
+            <input type="file" id="import-data-input" accept="application/json" class="visually-hidden">
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>同步统编人教版四年级语文（16单元）、北师大版四年级数学（14单元）、仁爱科普版四年级英语（24单元）· 积分兑换仅限拼多多 · 纯本地离线零付费。</p>
+  </footer>
+
+  <section id="print-sheet" aria-hidden="true"></section>
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+
+  <!-- MODAL 1: Add Custom Pinduoduo Wishlist Toy -->
+  <dialog id="add-wish-dialog" closedby="any" aria-labelledby="wish-dlg-title">
+    <div class="dlg-head">
+      <h2 id="wish-dlg-title">🛍️ 添加拼多多玩具心愿（仅限拼多多）</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="add-wish-dialog">关闭</button>
+    </div>
+    <form id="add-wish-form" novalidate>
+      <div class="dlg-body">
+        <div class="fg"><label for="w-name">玩具名称 *</label><input type="text" id="w-name" name="toyName" autocomplete="off" required placeholder="如：拼多多百亿补贴遥控越野车 / 航天积木"></div>
+        <div class="form-row">
+          <div class="fg"><label for="w-yuan">拼多多指定金额（元）*</label><input type="number" id="w-yuan" name="yuan" min="1" max="1000" step="1" value="35" required></div>
+          <div class="fg"><label for="w-pts">所需积分（按汇率自动算）*</label><input type="number" id="w-pts" name="points" min="10" max="50000" step="10" value="350" required></div>
+        </div>
+        <div class="fg"><label for="w-note">拼多多选购备注（选填）</label><input type="text" id="w-note" name="note" placeholder="仅限拼多多：例如搜“兼容乐高航天火箭 35元以内”"></div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="add-wish-dialog">取消</button>
+        <button type="submit" class="btn btn--orange">加入拼多多商城</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: Parent Admin Panel -->
+  <dialog id="parent-admin-dialog" closedby="any" aria-labelledby="pa-title">
+    <div class="dlg-head dlg-head--purple">
+      <h2 id="pa-title">🔑 家长积分与拼多多兑换管理台</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="parent-admin-dialog">关闭</button>
+    </div>
+    <div class="dlg-body">
+      <div id="pa-lock-view">
+        <p style="margin-top:0;">请输入 4 位家长口令进入（初始默认口令：<code>1234</code>）：</p>
+        <form id="pa-pin-form" class="btn-row">
+          <input type="password" id="pa-pin-input" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="输入家长口令" style="min-height:46px; padding:0.4rem 0.7rem; border-radius:10px; border:2px solid #475569; flex:1;">
+          <button type="submit" class="btn btn--purple">解锁管理台</button>
+        </form>
+        <p id="pa-pin-err" style="color:#dc2626; font-weight:700; margin:0.5rem 0 0;"></p>
+      </div>
+
+      <div id="pa-panel-view" hidden>
+        <div class="fg">
+          <label for="pa-rate">设置积分换算汇率（多少积分 = 1 元拼多多玩具预算）</label>
+          <div class="btn-row">
+            <input type="number" id="pa-rate" min="1" max="100" value="10" style="width:120px;">
+            <button type="button" id="pa-save-rate-btn" class="btn btn--sm btn--blue">保存汇率</button>
+          </div>
+          <small style="color:var(--text-muted);">例如：设 10 表示 100 积分换 ¥10 拼多多玩具、300 积分换 ¥30 玩具。</small>
+        </div>
+        <hr style="border:none; border-top:1.5px solid var(--border-soft); margin:0.9rem 0;">
+        <form id="pa-bonus-form">
+          <p style="font-weight:800; margin:0 0 0.45rem;">🏅 家长手动发放 / 扣除积分</p>
+          <div class="form-row">
+            <div class="fg"><label for="pa-delta">积分变动（正加负减）</label><input type="number" id="pa-delta" value="50" required></div>
+            <div class="fg"><label for="pa-reason">原因说明</label><input type="text" id="pa-reason" placeholder="例如：英语听写全对 / 数学单元考 98 分" required></div>
+          </div>
+          <button type="submit" class="btn btn--sm btn--green">确认登记积分变动</button>
+        </form>
+        <hr style="border:none; border-top:1.5px solid var(--border-soft); margin:0.9rem 0;">
+        <div class="fg">
+          <label for="pa-new-pin">修改家长口令</label>
+          <div class="btn-row">
+            <input type="text" id="pa-new-pin" name="newPin" maxlength="8" autocomplete="off" placeholder="输入新口令（4-8位）" style="width:180px;">
+            <button type="button" id="pa-save-pin-btn" class="btn btn--sm">更新口令</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: Parent Verify Voucher -->
+  <dialog id="verify-voucher-dialog" closedby="any" aria-labelledby="vv-title">
+    <div class="dlg-head">
+      <h2 id="vv-title">✅ 家长核销拼多多玩具兑换券</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="verify-voucher-dialog">关闭</button>
+    </div>
+    <div class="dlg-body">
+      <p id="vv-summary" style="margin-top:0; font-weight:700;"></p>
+      <div class="fg">
+        <label for="vv-pin">输入家长口令确认（默认 <code>1234</code>）：</label>
+        <input type="password" id="vv-pin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="输入 4 位口令">
+        <span id="vv-err" style="color:#dc2626; font-weight:700; font-size:0.86rem;"></span>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="vv-refund-btn" class="btn btn--sm">↩️ 驳回并退回积分</button>
+      <button type="button" id="vv-confirm-btn" class="btn btn--green">✅ 确认已在拼多多下单核销</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: Add Mistake -->
+  <dialog id="add-mistake-dialog" closedby="any" aria-labelledby="am-title">
+    <div class="dlg-head">
+      <h2 id="am-title">🔧 录入四年级新错题</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="add-mistake-dialog">关闭</button>
+    </div>
+    <form id="add-mistake-form" novalidate>
+      <div class="dlg-body">
+        <div class="form-row">
+          <div class="fg"><label for="am-term">册别</label><select id="am-term" name="term"><option value="up">四年级上册</option><option value="down">四年级下册</option></select></div>
+          <div class="fg"><label for="am-sub">科目</label><select id="am-sub" name="subject"><option value="math">数学·北师大版</option><option value="chinese">语文·人教版</option><option value="english">英语·仁爱版</option></select></div>
+        </div>
+        <div class="fg"><label for="am-unit">所属单元 *</label><input type="text" id="am-unit" name="unit" required placeholder="如：四上 · Unit 5（仁爱版）"></div>
+        <div class="fg"><label for="am-stem">原题内容 *</label><textarea id="am-stem" name="stem" required placeholder="抄录错题原题"></textarea></div>
+        <div class="form-row">
+          <div class="fg"><label for="am-wrong">当时错答</label><input type="text" id="am-wrong" name="wrongAns" placeholder="选填"></div>
+          <div class="fg"><label for="am-ans">正确答案 *</label><input type="text" id="am-ans" name="answer" required></div>
+        </div>
+        <div class="fg"><label for="am-dist">干扰选项（选填，逗号隔开）</label><input type="text" id="am-dist" name="distractors" placeholder="如：fourty, fortty, fourteen"></div>
+        <div class="fg"><label for="am-exp">解析提醒 *</label><textarea id="am-exp" name="explain" required placeholder="写一句关键避坑口诀"></textarea></div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close-dialog="add-mistake-dialog">取消</button>
+        <button type="submit" class="btn btn--red">存入错题攻坚营</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./audio-manifest.js"></script>
+  <script src="./data-chinese.js"></script>
+  <script src="./data-math-bs.js"></script>
+  <script src="./data-english-ra.js"></script>
+  <script src="./labs-g4.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
