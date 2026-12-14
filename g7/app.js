@@ -2123,6 +2123,9 @@
   }, 15000);
 
   (async function boot() {
+    if ((window.location.hostname || '').toLowerCase().startsWith('g7.')) {
+      document.querySelectorAll('a[href="../index.html"]').forEach((a) => { a.hidden = true; });
+    }
     modeInfo = await AUTH.detectMode();
     const sess = AUTH.getSession();
     if (sess) await enterSignedInApp();

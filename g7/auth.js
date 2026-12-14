@@ -178,6 +178,7 @@ window.NP_G7_AUTH = (function () {
     const h = window.location.hostname || '';
     return (
       h === 'edu.72-61-153-108.sslip.io' ||
+      h.endsWith('.72-61-153-108.sslip.io') ||
       h === 'localhost' ||
       h === '127.0.0.1' ||
       h === '::1' ||
