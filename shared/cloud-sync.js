@@ -286,10 +286,13 @@
       saveTimer = setTimeout(() => { pushCurrentToCloud(false); }, 650);
     }
 
-    // Intercept localStorage.setItem for this grade's state keys
+    // Intercept localStorage.setItem for this grade's state keys (only when value truly changes!)
     Storage.prototype.setItem = function (k, v) {
+      const key = String(k);
+      const isWatched = this === localStorage && watchedKeys.has(key);
+      const prev = isWatched ? origGetItem.call(localStorage, key) : null;
       origSetItem.call(this, k, v);
-      if (this === localStorage && watchedKeys.has(String(k))) {
+      if (isWatched && prev !== String(v)) {
         schedulePush();
       }
     };
