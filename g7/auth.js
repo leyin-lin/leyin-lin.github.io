@@ -8,7 +8,11 @@
 window.NP_G7_AUTH = (function () {
   const DB_KEY = 'grade7_bgh_family_db_v1';
   const SESSION_KEY = 'grade7_bgh_session_v1';
+  const CLOUD_SESSION_KEY = 'edu_hub_cloud_session_v1';
+  const RECENT_KEY = 'edu_hub_recent_accounts_v1';
+  const CLOUD_ORIGIN = 'https://edu.72-61-153-108.sslip.io';
   let serverOnline = false;
+  let apiBase = '';
 
   /* ---- Pure-JS SHA-256 (works identically on file:// and https://) ---- */
   function sha256(str) {
@@ -122,15 +126,40 @@ window.NP_G7_AUTH = (function () {
 
   function getSession() {
     try {
+      const cRaw = localStorage.getItem(CLOUD_SESSION_KEY);
+      if (cRaw) {
+        const cs = JSON.parse(cRaw);
+        if (cs && cs.token) return cs;
+      }
       const raw = localStorage.getItem(SESSION_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (_) { return null; }
   }
 
-  function setSession(sess) {
+  function rememberRecent(u) {
+    if (!u || !u.username) return;
     try {
-      if (!sess) localStorage.removeItem(SESSION_KEY);
-      else localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      const raw = localStorage.getItem(RECENT_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      const clean = (Array.isArray(arr) ? arr : []).filter((x) => normUsername(x.username) !== normUsername(u.username));
+      clean.unshift({ username: u.username, displayName: u.displayName || u.username, role: u.role || 'child', gradeLabel: u.gradeLabel || '' });
+      if (clean.length > 8) clean.length = 8;
+      localStorage.setItem(RECENT_KEY, JSON.stringify(clean));
+    } catch (_) {}
+  }
+
+  function setSession(sess, userObj) {
+    try {
+      if (!sess) {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(CLOUD_SESSION_KEY);
+      } else {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+        if (!String(sess.token || '').startsWith('local_')) {
+          localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ ...sess, user: userObj || sess.user || null }));
+        }
+        if (userObj) rememberRecent(userObj);
+      }
     } catch (_) {}
   }
 
@@ -138,15 +167,17 @@ window.NP_G7_AUTH = (function () {
     const sess = getSession();
     const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
     if (sess && sess.token) headers['X-Auth-Token'] = sess.token;
-    const res = await fetch(path, { ...opts, headers });
+    const res = await fetch(apiBase + path, { ...opts, headers, cache: 'no-store' });
     const data = await res.json().catch(() => ({ ok: false, error: '服务器返回格式异常' }));
+    if (res.status === 401) setSession(null);
     if (!res.ok || data.ok === false) throw new Error(data.error || `请求失败 (${res.status})`);
     return data;
   }
 
-  function isLocalNetworkHost() {
+  function isSameOriginApiHost() {
     const h = window.location.hostname || '';
     return (
+      h === 'edu.72-61-153-108.sslip.io' ||
       h === 'localhost' ||
       h === '127.0.0.1' ||
       h === '::1' ||
@@ -159,18 +190,19 @@ window.NP_G7_AUTH = (function () {
   async function detectMode() {
     if (!window.location.protocol.startsWith('http')) {
       serverOnline = false;
+      apiBase = '';
       return { mode: 'local', serverOnline: false };
     }
-    if (!isLocalNetworkHost()) {
-      serverOnline = false;
-      return { mode: 'online', serverOnline: false };
-    }
+    apiBase = isSameOriginApiHost() ? '' : CLOUD_ORIGIN;
     try {
-      const res = await fetch('/api/health', { cache: 'no-store' });
+      const res = await fetch(apiBase + '/api/health', { cache: 'no-store' });
       if (res.ok) {
         const d = await res.json();
         if (d && d.ok) {
           serverOnline = true;
+          if (d.mode === 'cloud') {
+            return { mode: 'cloud', serverOnline: true, apiBase };
+          }
           return { mode: 'lan', serverOnline: true, lanUrls: d.lanUrls || [] };
         }
       }
@@ -183,7 +215,12 @@ window.NP_G7_AUTH = (function () {
     if (serverOnline) {
       try {
         const d = await apiFetch('/api/public-accounts', { method: 'GET' });
-        return d.accounts || [];
+        if (Array.isArray(d.accounts) && d.accounts.length) return d.accounts;
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem(RECENT_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
       } catch (_) { return []; }
     }
     const db = loadLocalDb();
@@ -208,9 +245,9 @@ window.NP_G7_AUTH = (function () {
     if (serverOnline) {
       const d = await apiFetch('/api/register', {
         method: 'POST',
-        body: JSON.stringify({ role: cleanRole, displayName: cleanName, username: cleanUser, password: cleanPass, gradeLabel, familyCode: cleanCode, defaultChildProfile })
+        body: JSON.stringify({ role: cleanRole, displayName: cleanName, username: cleanUser, password: cleanPass, gradeLabel, defaultGrade: 'g7', familyCode: cleanCode, defaultChildProfile })
       });
-      setSession({ userId: d.user.id, role: d.user.role, token: d.token });
+      setSession({ userId: d.user.id, role: d.user.role, token: d.token }, d.user);
       return d.user;
     }
 
@@ -264,7 +301,7 @@ window.NP_G7_AUTH = (function () {
         method: 'POST',
         body: JSON.stringify({ role, username: cleanUser, password: cleanPass })
       });
-      setSession({ userId: d.user.id, role: d.user.role, token: d.token });
+      setSession({ userId: d.user.id, role: d.user.role, token: d.token }, d.user);
       return d.user;
     }
 

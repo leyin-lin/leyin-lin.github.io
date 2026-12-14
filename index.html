@@ -3,20 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>全学段 AI 互动学习乐园 · 幼儿园中班 / 二年级 / 四年级 / 初一</title>
-  <meta name="description" content="免费在线全学段互动学习平台：覆盖幼儿园中班科普、人教版二年级乐高语数、四年级语数英学霸屋、初一七年级生地史家长版与孩子版，内置真人感语音、互动教具与拼多多积分激励。">
+  <title>全学段 AI 互动学习乐园（网络家庭版）· 幼儿园中班 / 二年级 / 四年级 / 初一</title>
+  <meta name="description" content="免费网络家庭版全学段互动学习网站：家人注册登录后，幼儿园中班、小学二年级、小学四年级、初一七年级进度、任务与拼多多积分跨手机/平板/电脑云端自动同步。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18'%3E🎓%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a href="#main-content" class="skip-link">跳到年级入口</a>
+  <a href="#main-content" class="skip-link">跳到主内容区</a>
 
   <header class="hero">
     <div class="hero-accent" aria-hidden="true"></div>
     <div class="container hero-inner">
-      <div class="hero-kicker">🌐 免费在线畅学 · 手机 / 平板 / 电脑自适应 · 零广告零付费</div>
+      <div class="hero-status-row">
+        <span class="status-badge" id="cloud-status-badge">☁️ 正在连接云端家庭服务…</span>
+      </div>
       <h1>🎓 全学段 AI 互动学习乐园</h1>
-      <p class="hero-sub">把枯燥背书变成<strong>听真人老师讲故事、亲手点互动教具、闯关攒分换拼多多心愿</strong>！覆盖幼儿园中班到初一七年级，点下方对应年级卡片立即进入学习。</p>
+      <p class="hero-sub">一套网络家庭账号通学<strong>中班 · 二年级 · 四年级 · 初一</strong>！爸爸妈妈手机随时看进度、一键审批拼多多兑奖，孩子用平板或电脑登录即学，进度云端实时同步。</p>
 
       <nav class="quick-jump" aria-label="快捷直达各年级">
         <a href="./k2/" class="jump-link jump-link--k2">🧸 幼儿园中班</a>
@@ -28,15 +30,287 @@
   </header>
 
   <main id="main-content" class="container" tabindex="-1">
-    <section aria-labelledby="grades-heading">
+    <!-- ==================== 1. GUEST AUTH SECTION (LOGIN / REGISTER) ==================== -->
+    <section id="portal-auth-section" class="cloud-panel" aria-labelledby="auth-heading">
+      <div class="auth-layout">
+        <div class="auth-intro">
+          <h2 id="auth-heading">🔑 家人网络账号登录 / 注册</h2>
+          <p class="muted">一次注册，全家手机、平板、电脑随时登录自动同步；亲朋好友注册自己的家庭账号，家与家之间完全私密隔离。</p>
+          <div class="role-intro-grid">
+            <div class="role-intro-box role-intro-box--parent">
+              <strong>👨‍👩‍👧 家长注册后能做什么？</strong>
+              <p>自动获得 6 位专属家庭码，一键帮不同年级的多个孩子建账号；在手机上实时看全学段通关进度、一键核销拼多多兑换券、发鼓励积分。</p>
+            </div>
+            <div class="role-intro-box role-intro-box--child">
+              <strong>🎓 孩子登录后能做什么？</strong>
+              <p>用自己账号在平板或电脑上课、听真人老师讲解、答题修错题、申请拼多多心愿，成绩与积分秒同步到爸爸妈妈手机上。</p>
+            </div>
+          </div>
+          <div id="portal-recent-box" class="recent-box" hidden>
+            <span class="recent-title">⚡ 本设备最近登录过的账号（点一下自动填入账号名）：</span>
+            <div id="portal-recent-list" class="chip-list"></div>
+          </div>
+        </div>
+
+        <div class="auth-form-card">
+          <div class="tab-bar" role="tablist" aria-label="切换登录或注册">
+            <button type="button" role="tab" id="ptab-login" class="tab-btn" aria-selected="true" aria-controls="ppanel-login">🔑 账号登录</button>
+            <button type="button" role="tab" id="ptab-register" class="tab-btn" aria-selected="false" aria-controls="ppanel-register">✨ 新用户注册</button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <div id="ppanel-login" role="tabpanel" aria-labelledby="ptab-login">
+            <div class="role-toggle" role="group" aria-label="选择登录身份">
+              <button type="button" class="role-opt login-role-opt" data-role="child" aria-pressed="true">
+                🎓 我是孩子
+                <span>进入学习 · 自动同步积分</span>
+              </button>
+              <button type="button" class="role-opt login-role-opt" data-role="parent" aria-pressed="false">
+                👨‍👩‍👧 我是家长
+                <span>看全娃进度 · 核销拼多多</span>
+              </button>
+            </div>
+
+            <form id="portal-login-form">
+              <div class="fg">
+                <label for="pl-username">登录账号</label>
+                <input type="text" id="pl-username" name="username" autocomplete="username" spellcheck="false" autocapitalize="none" required minlength="2" maxlength="24" placeholder="输入注册时的登录账号">
+              </div>
+              <div class="fg">
+                <label for="pl-password">登录密码</label>
+                <div class="pw-row">
+                  <input type="password" id="pl-password" name="password" autocomplete="current-password" required minlength="4" maxlength="32" placeholder="输入登录密码">
+                  <button type="button" class="pw-toggle" data-toggle-pw="pl-password" aria-pressed="false">👁 显示</button>
+                </div>
+              </div>
+              <p id="pl-err" class="err-banner" role="alert"></p>
+              <button type="submit" id="pl-submit" class="btn btn--green btn--full">🎓 登录孩子账号</button>
+            </form>
+          </div>
+
+          <!-- REGISTER FORM -->
+          <div id="ppanel-register" role="tabpanel" aria-labelledby="ptab-register" hidden>
+            <div class="role-toggle" role="group" aria-label="选择注册身份">
+              <button type="button" class="role-opt reg-role-opt" data-role="parent" aria-pressed="true">
+                👨‍👩‍👧 注册家长账号
+                <span>自动生成 6 位家庭码</span>
+              </button>
+              <button type="button" class="role-opt reg-role-opt" data-role="child" aria-pressed="false">
+                🎓 注册孩子账号
+                <span>填家长家庭码即可绑定</span>
+              </button>
+            </div>
+
+            <form id="portal-register-form">
+              <div class="fg">
+                <label for="pr-name" id="pr-name-lbl">家长称呼（如：爸爸 / 妈妈）</label>
+                <input type="text" id="pr-name" name="displayName" autocomplete="name" required maxlength="16" placeholder="例如：妈妈 / 爸爸">
+              </div>
+              <div class="form-2col">
+                <div class="fg">
+                  <label for="pr-username">设置登录账号（2–24位）</label>
+                  <input type="text" id="pr-username" name="username" autocomplete="username" spellcheck="false" autocapitalize="none" required minlength="2" maxlength="24" placeholder="例如：mama88 或手机号">
+                </div>
+                <div class="fg">
+                  <label for="pr-password">设置登录密码（至少4位）</label>
+                  <div class="pw-row">
+                    <input type="password" id="pr-password" name="new-password" autocomplete="new-password" required minlength="4" maxlength="32" placeholder="4 位以上密码">
+                    <button type="button" class="pw-toggle" data-toggle-pw="pr-password" aria-pressed="false">👁 显示</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="pr-child-extras" hidden>
+                <div class="form-2col">
+                  <div class="fg">
+                    <label for="pr-grade">孩子当前年级</label>
+                    <select id="pr-grade" name="defaultGrade">
+                      <option value="k2">🧸 幼儿园中班</option>
+                      <option value="g2" selected>🧱 小学二年级</option>
+                      <option value="g4">🚀 小学四年级</option>
+                      <option value="g7">🧭 初一七年级</option>
+                    </select>
+                  </div>
+                  <div class="fg">
+                    <label for="pr-code">家长 6 位家庭码（选填）</label>
+                    <input type="text" id="pr-code" name="familyCode" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="8" placeholder="如：JT8A2K，可先留空">
+                  </div>
+                </div>
+              </div>
+
+              <p id="pr-err" class="err-banner" role="alert"></p>
+              <button type="submit" id="pr-submit" class="btn btn--purple btn--full">✨ 立即注册并进入家长总控台</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CHILD SIGNED-IN BANNER ==================== -->
+    <section id="portal-child-section" class="cloud-panel cloud-panel--child" hidden aria-label="孩子云端学习中心">
+      <div class="signed-head">
+        <div>
+          <span class="pill pill--green">☁️ 云端自动同步中</span>
+          <span class="pill pill--blue" id="pc-bind-pill">未绑定家长</span>
+          <h2 id="pc-welcome-title">🎓 欢迎回来！</h2>
+          <p class="muted" id="pc-welcome-sub">你在这里学完的每一课、赚到的积分和提交的拼多多兑换申请，都会自动同步到爸爸妈妈手机上！</p>
+        </div>
+        <div class="btn-row">
+          <a id="pc-primary-grade-btn" href="./g2/" class="btn btn--orange">🚀 进入我的主修年级 →</a>
+          <button type="button" id="pc-refresh-btn" class="btn btn--blue">🔄 刷新云端进度</button>
+          <button type="button" id="pc-logout-btn" class="btn">🚪 切换账号</button>
+        </div>
+      </div>
+
+      <div id="pc-bind-box" class="inline-bind-box" hidden>
+        <form id="pc-bind-form" class="btn-row">
+          <label for="pc-bind-code" style="font-weight:800;">🔗 绑定爸爸妈妈账号：</label>
+          <input type="text" id="pc-bind-code" name="familyCode" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="8" placeholder="输入家长 6 位家庭码（如 JT8A2K）" class="inline-input">
+          <button type="submit" class="btn btn--purple btn--sm">立即绑定</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PARENT CLOUD CONSOLE ==================== -->
+    <section id="portal-parent-section" class="cloud-panel cloud-panel--parent" hidden aria-label="家长全学段云端总控中心">
+      <div class="signed-head">
+        <div>
+          <span class="pill pill--purple">👨‍👩‍👧 家长云端总控中心</span>
+          <span class="pill pill--green">☁️ 全学段实时同步</span>
+          <h2 id="pp-welcome-title">👋 欢迎，家长！</h2>
+          <p class="muted">一家人共用的 6 位家庭绑定码：<strong id="pp-family-code" class="code-chip">------</strong>（发给孩子注册绑定，或直接在下方一键代建多个孩子账号）</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="pp-copy-code-btn" class="btn btn--purple btn--sm">📋 复制家庭码</button>
+          <button type="button" id="pp-refresh-btn" class="btn btn--blue btn--sm">🔄 刷新云端进度</button>
+          <a href="./g7/" class="btn btn--orange btn--sm">🧭 初一深度督导台</a>
+          <button type="button" id="pp-logout-btn" class="btn btn--sm">🚪 退出 / 切换账号</button>
+        </div>
+      </div>
+
+      <div class="tab-bar tab-bar--sub" role="tablist" aria-label="家长总控台标签">
+        <button type="button" role="tab" id="pcon-tab-overview" class="tab-btn pcon-tab" data-pane="overview" aria-selected="true">📊 孩子全学段学情与拼多多审批 <span id="pp-pend-badge" class="badge-dot" hidden>0</span></button>
+        <button type="button" role="tab" id="pcon-tab-children" class="tab-btn pcon-tab" data-pane="children" aria-selected="false">👶 代建与管理孩子账号</button>
+        <button type="button" role="tab" id="pcon-tab-account" class="tab-btn pcon-tab" data-pane="account" aria-selected="false">🔐 密码与数据备份</button>
+      </div>
+
+      <!-- Parent Pane 1: Children Progress & PDD Approval -->
+      <div id="pcon-pane-overview" class="pcon-pane">
+        <div id="pp-children-grid" class="children-overview-grid"></div>
+
+        <div id="pp-bonus-wrap" class="sub-card" hidden>
+          <h3>🌟 给孩子云端发放鼓励加减分（全学段实时到账）</h3>
+          <form id="pp-bonus-form" class="bonus-grid">
+            <div class="fg">
+              <label for="ppb-child">选择孩子</label>
+              <select id="ppb-child" name="childId"></select>
+            </div>
+            <div class="fg">
+              <label for="ppb-grade">发到哪个年级商城</label>
+              <select id="ppb-grade" name="grade">
+                <option value="k2">🧸 幼儿园中班</option>
+                <option value="g2">🧱 小学二年级</option>
+                <option value="g4">🚀 小学四年级</option>
+                <option value="g7">🧭 初一七年级</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="ppb-delta">分值（正加负减）</label>
+              <input type="number" id="ppb-delta" name="delta" value="20" required>
+            </div>
+            <div class="fg">
+              <label for="ppb-reason">夸夸原因</label>
+              <input type="text" id="ppb-reason" name="reason" autocomplete="off" required placeholder="如：今天主动练完一课 +20分">
+            </div>
+            <div class="fg fg--end">
+              <button type="submit" class="btn btn--green">✅ 确认云端发分</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Parent Pane 2: Create & Manage Children -->
+      <div id="pcon-pane-children" class="pcon-pane" hidden>
+        <div class="two-col">
+          <div class="sub-card">
+            <h3>👶 一键代建孩子登录账号（自动绑定到您名下）</h3>
+            <p class="muted">帮家里每个娃建一个专属账号，不同孩子在平板上登录各自账号，学情和积分完全分开记录、互不干扰！</p>
+            <form id="pp-create-child-form">
+              <div class="form-2col">
+                <div class="fg">
+                  <label for="ppc-name">孩子昵称</label>
+                  <input type="text" id="ppc-name" name="displayName" autocomplete="off" required maxlength="16" placeholder="如：小宝 / 哥哥">
+                </div>
+                <div class="fg">
+                  <label for="ppc-grade">所在年级</label>
+                  <select id="ppc-grade" name="defaultGrade">
+                    <option value="k2">🧸 幼儿园中班</option>
+                    <option value="g2" selected>🧱 小学二年级</option>
+                    <option value="g4">🚀 小学四年级</option>
+                    <option value="g7">🧭 初一七年级</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-2col">
+                <div class="fg">
+                  <label for="ppc-user">孩子登录账号（2–24位）</label>
+                  <input type="text" id="ppc-user" name="username" autocomplete="off" spellcheck="false" autocapitalize="none" required minlength="2" maxlength="24" placeholder="如：dabao01">
+                </div>
+                <div class="fg">
+                  <label for="ppc-pw">孩子初始密码（至少4位）</label>
+                  <input type="text" id="ppc-pw" name="password" autocomplete="off" required minlength="4" maxlength="32" placeholder="如：123456">
+                </div>
+              </div>
+              <button type="submit" class="btn btn--green">✨ 创建并自动绑定该孩子</button>
+            </form>
+          </div>
+
+          <div class="sub-card">
+            <h3>👨‍👩‍👧‍👦 已绑定的孩子账号列表</h3>
+            <div id="pp-members-list" class="member-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parent Pane 3: Password & Export -->
+      <div id="pcon-pane-account" class="pcon-pane" hidden>
+        <div class="two-col">
+          <div class="sub-card">
+            <h3>🔐 修改家长登录密码</h3>
+            <form id="pp-change-pw-form">
+              <input type="text" id="pp-pw-user" name="username" autocomplete="username" class="visually-hidden" tabindex="-1" aria-hidden="true">
+              <div class="form-2col">
+                <div class="fg">
+                  <label for="pp-old-pw">当前密码</label>
+                  <input type="password" id="pp-old-pw" name="oldPassword" autocomplete="current-password" required minlength="4">
+                </div>
+                <div class="fg">
+                  <label for="pp-new-pw">新密码（至少4位）</label>
+                  <input type="password" id="pp-new-pw" name="newPassword" autocomplete="new-password" required minlength="4">
+                </div>
+              </div>
+              <button type="submit" class="btn btn--purple">🔐 更新我的密码</button>
+            </form>
+          </div>
+
+          <div class="sub-card">
+            <h3>💾 家庭云端数据备份</h3>
+            <p class="muted">您家全部账号与四个年级的学习进度已安全保存在独立云端数据库，随时可一键下载本家庭专属 JSON 备份存档。</p>
+            <button type="button" id="pp-export-btn" class="btn btn--blue">💾 导出本家庭完整备份 (JSON)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FOUR GRADES DIRECTORY ==================== -->
+    <section aria-labelledby="grades-heading" style="margin-top:1.75rem;">
       <div class="section-head">
-        <h2 id="grades-heading">📚 选择孩子的年级，点开就能学</h2>
-        <p>四个学段全部内置自然真人感老师语音与可视化互动教具，学习进度安全保存在各自设备浏览器中，分享给亲朋好友打开互不干扰。</p>
+        <h2 id="grades-heading">📚 四个学段学习入口（登录后全年级自动云端同步）</h2>
+        <p>四个学段全部内置自然真人感老师语音与可视化互动教具；登录孩子账号后点开对应年级即可自动云端存档，也可先免登录试用体验。</p>
       </div>
 
       <div class="grade-grid">
-        <!-- Grade K2 -->
-        <article class="grade-card grade-card--k2">
+        <article class="grade-card grade-card--k2" data-grade-card="k2">
           <div class="card-top">
             <span class="grade-icon" aria-hidden="true">🧸</span>
             <div>
@@ -44,19 +318,19 @@
               <h3>幼儿园中班 · 奇妙科普乐园</h3>
             </div>
           </div>
+          <div class="grade-cloud-strip" id="gstat-k2" hidden></div>
           <p class="grade-desc">大图少字、一按就动！把青蛙变身、彩虹形成、刷牙护齿和火箭升空做成 12 节好玩互动实验，配暖心童话女声故事与 10 分钟护眼闹钟。</p>
           <ul class="feat-list">
             <li>🐾 4 大科普主题 · 12 节互动小实验 + 24 道看图问答</li>
             <li>🎙️ 12 条自然童话女声配音 · 边听故事边集贴纸</li>
-            <li>🎁 内置教学提高模块 + 拼多多积分兑换商城 + 家长陪玩小抄</li>
+            <li>🎁 教学提高模块 + 拼多多积分兑换商城（支持家长云端核销）</li>
           </ul>
           <div class="card-foot">
             <a href="./k2/" class="enter-btn enter-btn--k2">🧸 进入中班奇妙科普乐园 →</a>
           </div>
         </article>
 
-        <!-- Grade 2 -->
-        <article class="grade-card grade-card--g2">
+        <article class="grade-card grade-card--g2" data-grade-card="g2">
           <div class="card-top">
             <span class="grade-icon" aria-hidden="true">🧱</span>
             <div>
@@ -64,19 +338,19 @@
               <h3>小学二年级 · 乐高科普与数学屋</h3>
             </div>
           </div>
+          <div class="grade-cloud-strip" id="gstat-g2" hidden></div>
           <p class="grade-desc">用孩子最爱的乐高积木学全册课本！16 单元语文科普阅读配自然女声朗读，17 单元数学积木实验室亲手拼摆算理，外加错题修理厂。</p>
           <ul class="feat-list">
             <li>🔬 语文 16 单元（含自然真人配音）+ 数学 17 单元全覆盖</li>
             <li>🧱 37 个乐高互动实验台 + 全册通关地图 + 20 题错题修理厂</li>
-            <li>🎁 教学提高进阶 + 拼多多指定金额玩具积分商城</li>
+            <li>🎁 教学提高进阶 + 拼多多指定金额玩具积分商城（云端同步）</li>
           </ul>
           <div class="card-foot">
             <a href="./g2/" class="enter-btn enter-btn--g2">🧱 进入二年级乐高科普数学屋 →</a>
           </div>
         </article>
 
-        <!-- Grade 4 -->
-        <article class="grade-card grade-card--g4">
+        <article class="grade-card grade-card--g4" data-grade-card="g4">
           <div class="card-top">
             <span class="grade-icon" aria-hidden="true">🚀</span>
             <div>
@@ -84,19 +358,19 @@
               <h3>小学四年级 · 全课本学霸积分屋</h3>
             </div>
           </div>
+          <div class="grade-cloud-strip" id="gstat-g4" hidden></div>
           <p class="grade-desc">全册 54 个单元一站搞定：语文人教版听读精讲、数学北师大版动态实验台、英语仁爱版单词对话拼写擂台，支持全科综合答题闯关换拼多多玩具。</p>
           <ul class="feat-list">
             <li>📖 人教语文 16 单元（16 条真人配音）+ 北师大数学 14 单元</li>
             <li>🔤 仁爱英语 24 单元（144 词发音卡、48 组对话、拼写擂台）</li>
-            <li>📝 语数英综合答题闯关考场 + 错题营 + 拼多多积分商城</li>
+            <li>📝 语数英综合答题闯关考场 + 错题营 + 拼多多积分商城（云端同步）</li>
           </ul>
           <div class="card-foot">
             <a href="./g4/" class="enter-btn enter-btn--g4">🚀 进入四年级全课本学霸屋 →</a>
           </div>
         </article>
 
-        <!-- Grade 7 -->
-        <article class="grade-card grade-card--g7">
+        <article class="grade-card grade-card--g7" data-grade-card="g7">
           <div class="card-top">
             <span class="grade-icon" aria-hidden="true">🧭</span>
             <div>
@@ -104,11 +378,12 @@
               <h3>初一七年级 · 生地史逆袭积分屋</h3>
             </div>
           </div>
-          <p class="grade-desc">独立家长版 + 孩子版双端注册登录！同步北师大生物、2024 新版人教地理、2024 统编历史全 28 课，用动态图谱、磨耳朵电台和压轴大题自动踩分高效提分。</p>
+          <div class="grade-cloud-strip" id="gstat-g7" hidden></div>
+          <p class="grade-desc">独立家长版 + 孩子版云端互通！同步北师大生物、2024 新版人教地理、2024 统编历史全 28 课，用动态图谱、磨耳朵电台和压轴大题自动踩分高效提分。</p>
           <ul class="feat-list">
             <li>🧬 生物 10 课 + 地理 10 课 + 历史 8 课（28 条真人女声 + 磨耳朵电台）</li>
             <li>⚡ 112 张闪卡 + 9 道压轴大题自动踩分 + 连连看 + 60 秒闪电战</li>
-            <li>👨‍👩‍👧 家长六维雷达、智能处方、任务布置、微信同步码与拼多多核销</li>
+            <li>👨‍👩‍👧 家长六维雷达、智能处方、任务布置与云端拼多多审批</li>
           </ul>
           <div class="card-foot">
             <a href="./g7/" class="enter-btn enter-btn--g7">🧭 进入初一生地史逆袭积分屋 →</a>
@@ -116,34 +391,38 @@
         </article>
       </div>
     </section>
-
-    <section class="tips-panel" aria-labelledby="tips-heading">
-      <h2 id="tips-heading">💡 家庭使用与分享小贴士</h2>
-      <div class="tips-grid">
-        <div class="tip-item">
-          <strong>📱 微信发链接直接打开</strong>
-          <p>把本页或任意年级的链接发到微信，手机、平板、电脑浏览器点开就能学，不用装 App、不收一分钱。</p>
-        </div>
-        <div class="tip-item">
-          <strong>🔒 数据留各自设备，分享不串号</strong>
-          <p>每个孩子的通关进度、错题和积分都存在自己设备浏览器里，亲朋好友点开用各自独立保存、保护隐私。</p>
-        </div>
-        <div class="tip-item">
-          <strong>📡 初一双端支持微信同步码</strong>
-          <p>初一版带「家长版 + 孩子版」注册登录，同设备可直接切换；跨手机/电脑点「复制微信同步码」粘贴即同步。</p>
-        </div>
-        <div class="tip-item">
-          <strong>🛍️ 拼多多激励家长把关</strong>
-          <p>中班/二年级/四年级商城核销默认家长口令 <code>1234</code>；初一版需家长注册独立家长版账号统一审批核销。</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>全学段 AI 互动学习乐园 · 幼儿园中班 · 小学二年级 · 小学四年级 · 初一七年级 · 纯静态免费在线托管</p>
+      <p>全学段 AI 互动学习乐园 · 网络家庭版 · 幼儿园中班 · 小学二年级 · 小学四年级 · 初一七年级 · 零费用多端同步</p>
     </div>
   </footer>
+
+  <!-- Reset Child Password Dialog (Modern Web Guidance light-dismiss) -->
+  <dialog id="portal-reset-pw-dialog" closedby="any" aria-labelledby="prp-h">
+    <div class="dlg-head">
+      <h3 id="prp-h">🔑 家长重置孩子登录密码</h3>
+      <button type="button" class="btn btn--sm" data-close-dialog="portal-reset-pw-dialog">关闭</button>
+    </div>
+    <form id="portal-reset-pw-form">
+      <div class="dlg-body">
+        <p id="prp-info" style="margin-top:0; font-weight:700;"></p>
+        <div class="fg">
+          <label for="prp-new-pw">设置新密码（4–32 位）</label>
+          <input type="text" id="prp-new-pw" name="newPassword" autocomplete="off" required minlength="4" maxlength="32" placeholder="例如：123456">
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn btn--sm" data-close-dialog="portal-reset-pw-dialog">取消</button>
+        <button type="submit" class="btn btn--purple btn--sm">✅ 确认重置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="portal-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./shared/cloud-sync.js"></script>
+  <script src="./portal.js"></script>
 </body>
 </html>

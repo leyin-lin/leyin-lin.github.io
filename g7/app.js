@@ -368,7 +368,13 @@
     showTopScreen('auth');
     const badge = document.getElementById('auth-mode-badge');
     const hint = document.getElementById('auth-sync-hint');
-    if (modeInfo.serverOnline) {
+    if (modeInfo.mode === 'cloud') {
+      badge.textContent = '☁️ 云端网络家庭版（实时同步）';
+      badge.className = 'pill-tag pill-tag--purple';
+      hint.innerHTML = '☁️ <strong>云端网络同步已连接！</strong>家人用任意手机、平板或电脑打开本网站直接注册/登录，学习进度、家长布置任务与拼多多兑换审批全部<strong>云端自动实时同步</strong>，一家人与亲友家庭之间数据完全隔离！';
+      const syncBtn = document.getElementById('auth-paste-sync-btn');
+      if (syncBtn) syncBtn.hidden = true;
+    } else if (modeInfo.serverOnline) {
       badge.textContent = '📡 家庭局域网同步已连接';
       badge.className = 'pill-tag pill-tag--purple';
       const lan = modeInfo.lanUrls.filter((u) => !u.includes('localhost'))[0] || modeInfo.lanUrls[0] || '';
@@ -1818,7 +1824,9 @@
     }
 
     const sd = document.getElementById('pf-sync-desc');
-    if (modeInfo.serverOnline) {
+    if (modeInfo.mode === 'cloud') {
+      sd.innerHTML = '☁️ <strong>云端网络实时同步运行中！</strong>家长手机与孩子平板/电脑登录各自账号后自动云端互通，无需手动导入导出；也可随时导出本家庭 JSON 备份存档。';
+    } else if (modeInfo.serverOnline) {
       const urls = modeInfo.lanUrls.join(' 或 ');
       sd.innerHTML = `📡 <strong>家庭局域网实时同步运行中！</strong>手机连同一 Wi-Fi 访问：<code>${urls}</code>，即可与电脑实时同步（数据安全存放在本机 <code>family-db.json</code>）。`;
     } else if (modeInfo.mode === 'online') {
