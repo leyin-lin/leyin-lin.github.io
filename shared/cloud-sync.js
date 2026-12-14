@@ -238,6 +238,7 @@
     const watchedKeys = new Set(Object.values(GRADE_KEYS[grade]));
     let saveTimer = null;
     let isHydrating = false;
+    let readyToPush = false;
     let statusBadgeEl = null;
 
     function setBadge(text, title) {
@@ -278,7 +279,7 @@
     }
 
     function schedulePush() {
-      if (isHydrating) return;
+      if (isHydrating || !readyToPush) return;
       const sess = getSession();
       if (!sess || sess.role !== 'child') return;
       clearTimeout(saveTimer);
@@ -359,6 +360,8 @@
             window.location.reload();
             return;
           }
+          readyToPush = true;
+          setBadge(`☁️ ${ws.user.displayName} · 已同步`, '学习进度与拼多多积分已自动同步到云端');
         } else if (!srvRes.state && owner.userId !== uid) {
           // Switching to a brand new child who has no cloud data yet -> clear previous sibling's local cache!
           const hadPrev = owner.userId && owner.userId !== uid;
@@ -372,15 +375,19 @@
               window.location.reload();
               return;
             }
+            readyToPush = true;
           } else {
             // Guest who just logged in as a fresh child -> upload their current progress to cloud
             setLocalOwner({ userId: uid, updatedAt: { ...(owner.updatedAt || {}), [grade]: 0 } });
+            readyToPush = true;
             await pushCurrentToCloud(false);
           }
         } else {
+          readyToPush = true;
           setBadge(`☁️ ${ws.user.displayName} · 已同步`, '学习进度与拼多多积分已自动同步到云端');
         }
       } catch (_) {
+        readyToPush = true;
         setBadge('☁️ 离线暂存');
       }
     }
