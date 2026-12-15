@@ -131,6 +131,8 @@
   let activeChineseQuizIdx = 0;
   let activeMathId = 'mu1';
   let activeMathQuiz = null;
+  let activeMathQuizIdx = 0;
+  let activeMathCalcOnly = false;
   let activeEnglishId = 'eu1';
   let activeEnglishQuizIdx = 0;
   let activeEnglishSpellIdx = 0;
@@ -343,6 +345,10 @@
 
   /* ==================== ANTI-BLIND-GUESS HELPERS (2s READ BUFFER & 3s WRONG DIGEST) ==================== */
   function attachReadBuffer(host, lockTargets, onUnlocked) {
+    if (host._readTimer) {
+      clearInterval(host._readTimer);
+      host._readTimer = null;
+    }
     const bar = document.createElement('div');
     bar.className = 'read-buffer-bar';
     const shownAt = Date.now();
@@ -360,9 +366,14 @@
     applyLockClass(true);
 
     const tick = addManagedInterval(() => {
+      if (!host.isConnected) {
+        clearInterval(tick);
+        return;
+      }
       const remainMs = READ_BUFFER_MS - (Date.now() - shownAt);
       if (remainMs <= 0) {
         clearInterval(tick);
+        host._readTimer = null;
         readLocked = false;
         applyLockClass(false);
         bar.className = 'read-buffer-bar is-ready';
@@ -372,12 +383,13 @@
         bar.textContent = `👀 先读完题再选哦…（${Math.ceil(remainMs / 1000)} 秒后解锁作答）`;
       }
     }, 200);
+    host._readTimer = tick;
 
     host.prepend(bar);
     return {
       isReadLocked: () => readLocked,
       getElapsedSec: () => Math.max(0.1, (Date.now() - shownAt) / 1000),
-      clear: () => clearInterval(tick)
+      clear: () => { clearInterval(tick); host._readTimer = null; }
     };
   }
 
@@ -396,6 +408,261 @@
         btn.textContent = `📖 先看懂讲解哦（${Math.ceil(rem / 1000)} 秒）`;
       }
     }, 200);
+  }
+
+  /* ==================== SMART TOLERANT GRADING & 3-TYPE UI HELPERS ==================== */
+  function toHalfWidth(str) {
+    return String(str || '')
+      .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/\u3000/g, ' ')
+      .replace(/[’‘＇`]/g, "'")
+      .replace(/[—–−]/g, '-')
+      .replace(/…+/g, '...');
+  }
+
+  function normalizeDecimalStr(s) {
+    if (!/^[+-]?\d+(?:\.\d+)?$/.test(s)) return s;
+    let t = s.replace(/^\+/, '');
+    if (t.includes('.')) {
+      t = t.replace(/0+$/, '').replace(/\.$/, '');
+    }
+    if (t === '-0' || t === '') return '0';
+    return t;
+  }
+
+  const STRIPPABLE_MATH_UNITS = /^(?:°|度|℃|摄氏度|元|米|厘米|分米|毫米|千米|平方厘米|平方米|千克|克|吨|分|分钟|小时|时|秒|辆|个|块|张|次|种|页|支|下|册|名|人|本|颗|格|条|岁)$/;
+
+  function normalizeMathToken(raw, allowUnitStrip = false) {
+    let s = toHalfWidth(raw).trim().replace(/\s+/g, '').replace(/,/g, '');
+    if (!s) return '';
+    // Unify remainder formats: 20...7 / 20……7 / 商20余7 / 20余7 -> 20余7
+    const remM = s.match(/^商?(\d+)(?:余|\.{2,})(\d+)$/);
+    if (remM) return `${Number(remM[1])}余${Number(remM[2])}`;
+    // Unify equation format: x=14 -> x=14 (and caller also checks RHS)
+    const eqM = s.match(/^[a-zA-Z]=([+-]?\d+(?:\.\d+)?)$/);
+    if (eqM) return `x=${normalizeDecimalStr(eqM[1])}`;
+    if (allowUnitStrip) {
+      const numUnitM = s.match(/^([+-]?\d+(?:\.\d+)?)([^\d.\-+]+)$/);
+      if (numUnitM && STRIPPABLE_MATH_UNITS.test(numUnitM[2])) {
+        return normalizeDecimalStr(numUnitM[1]);
+      }
+    }
+    return normalizeDecimalStr(s);
+  }
+
+  function stripCnPunct(s) {
+    return toHalfWidth(s).replace(/[\s,，。\.？！?!；;、：:""''“”‘’《》【】()（）]/g, '');
+  }
+
+  function isTolerantAnswerMatch(userRaw, q) {
+    const uRaw = toHalfWidth(userRaw).trim();
+    if (!uRaw) return false;
+    const candidates = [q.answer, ...(Array.isArray(q.aliases) ? q.aliases : [])]
+      .filter((x) => x !== undefined && x !== null && String(x).trim() !== '')
+      .map((x) => String(x));
+
+    // Direct exact match after full-width -> half-width & trim
+    if (candidates.some((c) => toHalfWidth(c).trim() === uRaw)) return true;
+
+    const isEn = q.subject === 'english' || q.caseInsensitive;
+    if (isEn) {
+      const normEn = (s) => toHalfWidth(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+      const uEn = normEn(uRaw);
+      return candidates.some((c) => normEn(c) === uEn);
+    }
+
+    const isMath = q.subject === 'math' || q.kind === 'calc';
+    if (isMath) {
+      const uBase = normalizeMathToken(uRaw, false);
+      const uNoUnit = normalizeMathToken(uRaw, true);
+      const uEqRhs = uBase.startsWith('x=') ? uBase.slice(2) : uBase;
+      const uNoUnitRhs = uNoUnit.startsWith('x=') ? uNoUnit.slice(2) : uNoUnit;
+      for (const c of candidates) {
+        const cBase = normalizeMathToken(c, false);
+        const cRhs = cBase.startsWith('x=') ? cBase.slice(2) : cBase;
+        if (uBase === cBase || uEqRhs === cBase || uBase === cRhs || uEqRhs === cRhs) return true;
+        // Only strip user's trailing unit if canonical candidate itself is pure numeric
+        if (/^[+-]?\d+(?:\.\d+)?$/.test(cRhs) && (uNoUnit === cRhs || uNoUnitRhs === cRhs)) return true;
+        // Also compare case-insensitive algebraic formulas like 4a / 20-5m / AC
+        if (uBase.toLowerCase() === cBase.toLowerCase()) return true;
+      }
+      return false;
+    }
+
+    // Chinese fill: trim spaces + tolerate trailing/inner punctuation
+    const uCnClean = stripCnPunct(uRaw);
+    if (!uCnClean) return false;
+    return candidates.some((c) => stripCnPunct(c) === uCnClean);
+  }
+
+  function questionKindLabel(kind) {
+    if (kind === 'calc') return { cls: 'q-type-badge--calc', text: '🧮 数学计算题' };
+    if (kind === 'fill' || kind === 'input') return { cls: 'q-type-badge--fill', text: '📝 填空题' };
+    return { cls: 'q-type-badge--choice', text: '☑️ 选择题' };
+  }
+
+  function renderQuestionMeta(host, q) {
+    const row = document.createElement('div');
+    row.className = 'q-type-row';
+    const meta = questionKindLabel(q.kind);
+    const badge = document.createElement('span');
+    badge.className = `q-type-badge ${meta.cls}`;
+    badge.textContent = meta.text;
+    row.appendChild(badge);
+    if (q.sourcePaper) {
+      const shortSrc = q.sourcePaper.replace(/（参考[^）]+）/, '').replace(/｜参考[^）]+/, '');
+      const src = document.createElement('span');
+      src.className = 'q-source-tag';
+      src.textContent = `📄 ${shortSrc}`;
+      row.appendChild(src);
+    }
+    host.appendChild(row);
+  }
+
+  function renderCalcStepsBox(container, steps) {
+    if (!Array.isArray(steps) || !steps.length) return;
+    const box = document.createElement('div');
+    box.className = 'calc-steps-box';
+    const title = document.createElement('p');
+    title.className = 'calc-steps-title';
+    title.textContent = '📋 分步计算过程：';
+    const ol = document.createElement('ol');
+    ol.className = 'calc-steps-list';
+    steps.forEach((step) => {
+      const li = document.createElement('li');
+      li.textContent = step;
+      ol.appendChild(li);
+    });
+    box.append(title, ol);
+    container.appendChild(box);
+  }
+
+  function renderFillOrCalcForm(host, q, opts) {
+    const {
+      inputId,
+      isLocked,
+      isReadLocked,
+      onSubmitAnswer,
+      lockTargets
+    } = opts;
+    const isCalc = q.kind === 'calc';
+    const isMathNumFill = q.subject === 'math' && !isCalc && /^[+-]?\d+(?:\.\d+)?$/.test(String(q.answer || '').trim());
+    const needsKeypad = isCalc || isMathNumFill;
+    const ansStr = String(q.answer || '');
+    const pureDecimalAns = /^\d+(?:\.\d+)?$/.test(ansStr) && !((q.aliases || []).some((a) => /[a-zA-Z余\-]/.test(String(a))));
+
+    const form = document.createElement('form');
+    form.className = 'fill-answer-form';
+    form.noValidate = true;
+
+    const lbl = document.createElement('label');
+    lbl.className = 'fill-label';
+    lbl.setAttribute('for', inputId);
+    lbl.textContent = isCalc
+      ? '🧮 请输入计算结果（可直接使用下方数字快捷键）：'
+      : q.subject === 'english'
+        ? '⌨️ 请输入英文单词/短语（不区分大小写）：'
+        : '📝 请填写正确答案：';
+
+    const row = document.createElement('div');
+    row.className = 'fill-input-row';
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.id = inputId;
+    inp.name = inputId;
+    inp.className = `fill-input${isCalc ? ' fill-input--calc' : ''}`;
+    inp.autocomplete = 'off';
+    inp.autocapitalize = 'none';
+    inp.setAttribute('autocorrect', 'off');
+    inp.spellcheck = false;
+    inp.setAttribute('enterkeyhint', 'done');
+    inp.setAttribute('inputmode', (needsKeypad && pureDecimalAns) ? 'decimal' : 'text');
+    inp.placeholder = q.inputHint
+      ? q.inputHint
+      : (isCalc ? '输入计算结果（带余数如 20余7）' : (q.subject === 'english' ? '输入英文单词拼写' : '输入填空答案'));
+
+    const helpId = `${inputId}-help`;
+    inp.setAttribute('aria-describedby', helpId);
+
+    const sub = document.createElement('button');
+    sub.type = 'submit';
+    sub.className = 'btn btn--green';
+    sub.textContent = '提交判卷';
+    if (lockTargets) lockTargets.push(sub);
+
+    row.append(inp, sub);
+
+    const help = document.createElement('p');
+    help.className = 'fill-hint-txt';
+    help.id = helpId;
+    if (isCalc) {
+      help.textContent = `💡 格式提示：${q.inputHint || '直接填数字'}（自动容错千位逗号、小数末尾0、带余数 20余7 / 20...7 与方程 x=数值）`;
+    } else if (q.subject === 'english') {
+      help.textContent = `💡 格式提示：${q.inputHint || '输入英文单词'}（自动忽略大小写与首尾空格，可点上方「💡 单词小提示」）`;
+    } else {
+      help.textContent = `💡 格式提示：${q.inputHint || '填写对应字词或数字'}（自动容错首尾空格与标点）`;
+    }
+
+    form.append(lbl, row, help);
+
+    // Compact 5x3 mobile-friendly Math quick keypad for calc & numeric math fill
+    const keypadBtns = [];
+    if (needsKeypad) {
+      const pad = document.createElement('div');
+      pad.className = 'calc-keypad';
+      pad.setAttribute('role', 'group');
+      pad.setAttribute('aria-label', '数学计算快捷数字键盘');
+      const keys = [
+        { k: '1', t: '1' }, { k: '2', t: '2' }, { k: '3', t: '3' }, { k: '4', t: '4' }, { k: '5', t: '5' },
+        { k: '6', t: '6' }, { k: '7', t: '7' }, { k: '8', t: '8' }, { k: '9', t: '9' }, { k: '0', t: '0' },
+        { k: '.', t: '.', cls: 'calc-key--sym' },
+        { k: '-', t: '-', cls: 'calc-key--sym' },
+        { k: '余', t: '余', cls: 'calc-key--sym' },
+        { k: 'BS', t: '⌫', cls: 'calc-key--act', aria: '退格删除一位' },
+        { k: 'CLR', t: '清空', cls: 'calc-key--act', aria: '清空已输入内容' }
+      ];
+      keys.forEach((item) => {
+        const kb = document.createElement('button');
+        kb.type = 'button';
+        kb.className = `calc-key${item.cls ? ' ' + item.cls : ''}`;
+        kb.textContent = item.t;
+        if (item.aria) kb.setAttribute('aria-label', item.aria);
+        kb.addEventListener('click', () => {
+          if (isLocked() || inp.disabled) return;
+          if (item.k === 'BS') inp.value = inp.value.slice(0, -1);
+          else if (item.k === 'CLR') inp.value = '';
+          else inp.value += item.k;
+          inp.focus();
+        });
+        keypadBtns.push(kb);
+        pad.appendChild(kb);
+      });
+      form.appendChild(pad);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (isLocked()) return;
+      if (isReadLocked && isReadLocked()) {
+        notify('👀 别着急，先看清题目再提交哦～');
+        return;
+      }
+      const val = inp.value.trim();
+      if (!val) {
+        notify('请先写下答案再提交哦！');
+        inp.focus();
+        return;
+      }
+      inp.disabled = true;
+      sub.disabled = true;
+      keypadBtns.forEach((b) => { b.disabled = true; });
+      const ok = isTolerantAnswerMatch(val, q);
+      onSubmitAnswer(ok, val);
+    });
+
+    host.appendChild(form);
+    return { inp, sub, keypadBtns };
   }
 
   /* ==================== SMART ENGLISH KEYWORD HINT (NEVER LEAKS ANSWER!) ==================== */
@@ -439,8 +706,11 @@
         if (safeSamples.length) parts.push(`同单元伙伴词参考：${safeSamples.join('、')}`);
       }
     }
-    if (q.kind === 'input' && ansLower) {
-      parts.push(`拼写结构提醒：共 ${ansLower.length} 个字母，别漏掉字母顺序哦！`);
+    if ((q.kind === 'input' || q.kind === 'fill') && ansLower) {
+      const firstCh = ansLower[0];
+      const lastCh = ansLower.length >= 3 ? ansLower[ansLower.length - 1] : '';
+      const clue = lastCh ? `首字母 ${firstCh}、尾字母 ${lastCh}` : `首字母 ${firstCh}`;
+      parts.push(`拼写结构提醒：共 ${ansLower.length} 个字母（${clue}），别漏掉字母顺序哦！`);
     }
     return parts.join('；') || '先读懂句子里的关键词和礼貌/语法搭配，再排除明显不对的选项哦！';
   }
@@ -580,6 +850,12 @@
     setExamSubject(e.target.value, true);
   });
   document.getElementById('ex-term').addEventListener('change', () => updateLearnedSummaryUI());
+  document.getElementById('ex-mode').addEventListener('change', (e) => {
+    if (e.target.value === 'calc' && activeExamSubject !== 'math') {
+      setExamSubject('math', true);
+      notify('🧮 已自动切换到【数学·北师大版】进行计算专项闯关！');
+    }
+  });
 
   // Clickable Subject Cards on Map + Quick Subject Exam Buttons Everywhere
   document.querySelectorAll('[data-jump-subject]').forEach((btn) => {
@@ -1101,6 +1377,28 @@
     return shuffle(uniq).slice(0, need);
   }
 
+  function getPaperBankForUnit(sub, unitId) {
+    const bank = (window.G4_PAPER_BANK && window.G4_PAPER_BANK[sub]) || [];
+    return bank.filter((q) => q.unitId === unitId);
+  }
+
+  function formatUnitLabel(sub, u) {
+    if (sub === 'chinese') return `${u.unitNo}（人教语文）`;
+    if (sub === 'math') return `${u.unitNo} ${u.name}（北师大数学）`;
+    return `${u.unitNo} ${u.name}（仁爱英语）`;
+  }
+
+  function hydrateBankItem(item, u) {
+    const base = {
+      ...item,
+      unit: formatUnitLabel(item.subject, u)
+    };
+    if (base.kind === 'choice' && Array.isArray(base.options)) {
+      base.options = shuffle(base.options);
+    }
+    return base;
+  }
+
   function buildChinesePoolForUnits(units) {
     const pool = [];
     const allUnits = window.G4_CHINESE_UNITS || [];
@@ -1115,7 +1413,10 @@
     });
 
     units.forEach((u) => {
-      // 1. Hand-crafted unit quizzes
+      // 1. Curated 54-unit public paper bank (choice + fill: 12/unit)
+      getPaperBankForUnit('chinese', u.id).forEach((q) => pool.push(hydrateBankItem(q, u)));
+
+      // 2. Hand-crafted unit quizzes
       (u.quizzes || []).forEach((q) => {
         pool.push({
           kind: 'choice', subject: 'chinese', term: u.term, unitId: u.id, unit: `${u.unitNo}（人教语文）`,
@@ -1123,7 +1424,7 @@
         });
       });
 
-      // 2. Keyword comprehension questions (unit + single-lesson details)
+      // 3. Keyword comprehension questions (overflow for small learned scopes)
       const unitKws = [...(u.keywords || [])];
       Object.values(u.lessonDetails || {}).forEach((d) => {
         (d.keywords || []).forEach((k) => unitKws.push(k));
@@ -1141,7 +1442,7 @@
         }
       });
 
-      // 3. Lesson-to-unit theme recognition
+      // 4. Lesson-to-unit theme recognition
       const realLessons = (u.lessons || []).filter((l) => !l.includes('语文园地') && !l.includes('习作'));
       const otherLessons = allLessons.filter((l) => !u.lessons.includes(l));
       realLessons.slice(0, 2).forEach((les) => {
@@ -1160,7 +1461,7 @@
     return pool;
   }
 
-  function buildEnglishPoolForUnits(units, mode) {
+  function buildEnglishPoolForUnits(units) {
     const pool = [];
     const allUnits = window.G4_ENGLISH_UNITS || [];
     const allCn = [];
@@ -1172,7 +1473,10 @@
     });
 
     units.forEach((u) => {
-      // 1. Hand-crafted unit grammar/expression quizzes
+      // 1. Curated 54-unit public paper bank (choice + fill: 11/unit)
+      getPaperBankForUnit('english', u.id).forEach((q) => pool.push(hydrateBankItem(q, u)));
+
+      // 2. Hand-crafted unit grammar/expression quizzes
       (u.quizzes || []).forEach((q) => {
         pool.push({
           kind: 'choice', subject: 'english', term: u.term, unitId: u.id, unit: `${u.unitNo} ${u.name}（仁爱英语）`,
@@ -1181,7 +1485,7 @@
         });
       });
 
-      // 2. Word EN -> CN meaning choice
+      // 3. Word EN -> CN, CN -> EN & Spelling Fill (rich overflow for any learned scope)
       (u.words || []).forEach((w) => {
         const distsCn = pickDistractors(allCn, w.cn, 3);
         if (distsCn.length === 3) {
@@ -1194,7 +1498,6 @@
             speakEn: w.en
           });
         }
-        // 3. Word CN -> EN choice
         const distsEn = pickDistractors(allEn, w.en, 3);
         if (distsEn.length === 3) {
           pool.push({
@@ -1203,7 +1506,15 @@
             options: shuffle([w.en, ...distsEn]),
             answer: w.en,
             explain: `「${w.cn}」对应的英语单词是 ${w.en} ${w.ph}，例句：${w.ex}`,
-            speakEn: '' // do not spoil by speaking the answer word before answering!
+            speakEn: ''
+          });
+        }
+        if (/^[A-Za-z-]+$/.test(w.en)) {
+          pool.push({
+            kind: 'fill', subject: 'english', term: u.term, unitId: u.id, unit: `${u.unitNo} 单词拼写（仁爱英语）`,
+            stem: `【看中文拼单词】请写出表示「${w.cn}」的仁爱版四年级单词 ${w.ph}（首尾提示：${makeHintMask(w.en)}）：`,
+            options: [], answer: w.en, explain: `正确拼写：${w.en}（${w.cn}），例句：${w.ex}`,
+            inputHint: '输入英文单词拼写', speakEn: w.en, caseInsensitive: true
           });
         }
       });
@@ -1222,94 +1533,149 @@
           });
         }
       });
-
-      // 5. Spelling input (balanced ratio in mixed mode)
-      if (mode === 'mixed') {
-        const spellCandidates = shuffle((u.words || []).filter((w) => /^[A-Za-z]+$/.test(w.en))).slice(0, 2);
-        spellCandidates.forEach((w) => {
-          pool.push({
-            kind: 'input', subject: 'english', term: u.term, unitId: u.id, unit: `${u.unitNo} 单词拼写（仁爱英语）`,
-            stem: `【英语单词拼写】请根据中文意思和读音拼出仁爱版单词：「${w.cn}」 ${w.ph}（首尾字母提示：${makeHintMask(w.en)}）`,
-            options: [], answer: w.en, explain: `正确拼写：${w.en}（${w.cn}），例句：${w.ex}`,
-            speakEn: w.en, caseInsensitive: true
-          });
-        });
-      }
     });
     return pool;
   }
 
-  function buildMathPoolForUnits(units, count, mode) {
+  function buildMathPoolForUnits(units, count) {
     const pool = [];
     if (!units.length) return pool;
     const seen = new Set();
-    const target = Math.max(count + 8, 28);
-    for (let i = 0; i < target * 4 && pool.length < target; i++) {
+
+    // 1. Curated 54-unit public paper bank FIRST (choice + fill + Python-verified calc: 16/unit)
+    units.forEach((u) => {
+      getPaperBankForUnit('math', u.id).forEach((q) => {
+        if (!seen.has(q.stem)) {
+          seen.add(q.stem);
+          pool.push(hydrateBankItem(q, u));
+        }
+      });
+    });
+
+    // 2. Dynamic BNU math variation generator (supplement extra choice & calc items)
+    const extraTarget = Math.max(count, 20);
+    for (let i = 0; i < extraTarget * 3 && pool.length < (units.length * 16 + extraTarget); i++) {
       const u = units[i % units.length];
       const q = window.G4_MATH_QUIZ_GEN.generate(u.id);
       if (seen.has(q.stem)) continue;
       seen.add(q.stem);
-      const isPureNum = mode === 'mixed' && pool.length % 4 === 1 && /^-?\d+(?:\.\d+)?$/.test(q.answer);
-      pool.push({
-        kind: isPureNum ? 'input' : 'choice', subject: 'math', term: u.term, unitId: u.id, unit: `${u.unitNo} ${u.name}（北师大数学）`,
-        stem: isPureNum ? `【数学填空答题】${q.stem}` : q.stem,
-        options: isPureNum ? [] : shuffle(q.options),
-        answer: q.answer, explain: q.explain
-      });
+      const isPureNum = /^-?\d+(?:\.\d+)?$/.test(String(q.answer || '').trim());
+      if (isPureNum && i % 3 === 1) {
+        pool.push({
+          kind: 'calc', subject: 'math', term: u.term, unitId: u.id, unit: `${u.unitNo} ${u.name}（北师大数学）`,
+          stem: `【变式计算】${q.stem}`,
+          options: [], answer: String(q.answer), explain: q.explain,
+          inputHint: '直接填计算结果',
+          steps: [q.explain]
+        });
+      } else {
+        pool.push({
+          kind: 'choice', subject: 'math', term: u.term, unitId: u.id, unit: `${u.unitNo} ${u.name}（北师大数学）`,
+          stem: q.stem, options: shuffle(q.options), answer: String(q.answer), explain: q.explain
+        });
+      }
     }
     return pool;
   }
 
-  function buildExamPaper(subject, term, count, mode) {
-    const matchLearnedAndTerm = (u) => isUnitLearned(u.id) && (term === 'all' || u.term === term);
-    let pool = [];
-
-    if (subject === 'chinese') {
-      pool = buildChinesePoolForUnits((window.G4_CHINESE_UNITS || []).filter(matchLearnedAndTerm));
-    } else if (subject === 'english') {
-      pool = buildEnglishPoolForUnits((window.G4_ENGLISH_UNITS || []).filter(matchLearnedAndTerm), mode);
-    } else if (subject === 'math') {
-      pool = buildMathPoolForUnits((window.G4_MATH_UNITS || []).filter(matchLearnedAndTerm), count, mode);
-    } else {
-      // 'all' mixed mode: balanced pull from learned units of all 3 subjects
-      const perSub = Math.ceil(count / 3) + 3;
-      const chP = shuffle(buildChinesePoolForUnits((window.G4_CHINESE_UNITS || []).filter(matchLearnedAndTerm))).slice(0, perSub);
-      const enP = shuffle(buildEnglishPoolForUnits((window.G4_ENGLISH_UNITS || []).filter(matchLearnedAndTerm), mode)).slice(0, perSub);
-      const maP = shuffle(buildMathPoolForUnits((window.G4_MATH_UNITS || []).filter(matchLearnedAndTerm), perSub, mode)).slice(0, perSub);
-      pool = [...chP, ...enP, ...maP];
-    }
-
-    // Hard subject lock guarantee: NEVER leak another subject when single subject is selected!
-    if (subject !== 'all') {
-      pool = pool.filter((q) => q.subject === subject);
-    }
-
-    // Prioritize grammar/reading quizzes first, then vocabulary/expanded questions, keeping spelling capped to ~25%
+  function pickByKindTargets(pool, count, targets) {
     const picked = [];
     const seen = new Set();
-    let inputCnt = 0;
-    const maxInputs = mode === 'mixed' ? Math.max(3, Math.floor(count * 0.25)) : 0;
+    const byKind = { choice: [], fill: [], calc: [] };
 
-    for (const item of shuffle(pool)) {
-      if (picked.length >= count) break;
-      if (seen.has(item.stem)) continue;
-      if (item.kind === 'input' && inputCnt >= maxInputs) continue;
-      seen.add(item.stem);
-      if (item.kind === 'input') inputCnt += 1;
-      // Fresh option shuffle per paper
-      picked.push(item.kind === 'choice' ? { ...item, options: shuffle(item.options) } : item);
-    }
+    // Prioritize curated paper bank items (those with sourcePaper) ahead of generated overflow
+    const sortedPool = [
+      ...shuffle(pool.filter((q) => Boolean(q.sourcePaper))),
+      ...shuffle(pool.filter((q) => !q.sourcePaper))
+    ];
+    sortedPool.forEach((q) => {
+      const k = q.kind === 'input' ? 'fill' : q.kind;
+      if (byKind[k]) byKind[k].push({ ...q, kind: k });
+    });
 
-    // If mixed spelling cap left room, top up with remaining unique questions
-    if (picked.length < count) {
-      for (const item of shuffle(pool)) {
-        if (picked.length >= count) break;
+    const takeFrom = (kind, limit) => {
+      let took = 0;
+      for (const item of byKind[kind]) {
+        if (took >= limit || picked.length >= count) break;
         if (seen.has(item.stem)) continue;
         seen.add(item.stem);
         picked.push(item.kind === 'choice' ? { ...item, options: shuffle(item.options) } : item);
+        took += 1;
+      }
+    };
+
+    Object.entries(targets).forEach(([k, lim]) => {
+      if (lim > 0) takeFrom(k, lim);
+    });
+
+    // If a single-unit scope had slightly fewer items of one kind, top up smoothly from allowed kinds
+    if (picked.length < count) {
+      const allowedKinds = Object.keys(targets).filter((k) => targets[k] > 0);
+      for (const item of sortedPool) {
+        if (picked.length >= count) break;
+        const k = item.kind === 'input' ? 'fill' : item.kind;
+        if (!allowedKinds.includes(k) || seen.has(item.stem)) continue;
+        seen.add(item.stem);
+        picked.push(k === 'choice' ? { ...item, kind: k, options: shuffle(item.options) } : { ...item, kind: k });
       }
     }
-    return picked;
+    return shuffle(picked);
+  }
+
+  function buildExamPaper(subject, term, count, mode) {
+    const matchLearnedAndTerm = (u) => isUnitLearned(u.id) && (term === 'all' || u.term === term);
+
+    const targetsFor = (sub, n, m) => {
+      if (m === 'choice') return { choice: n, fill: 0, calc: 0 };
+      if (m === 'fill') return { choice: 0, fill: n, calc: 0 };
+      if (m === 'calc') return { choice: 0, fill: 0, calc: n };
+      // Default 'mixed' ratios matching real exam papers:
+      // Chinese & English: ~55% choice + ~45% fill
+      // Math: ~35% choice + ~25% fill + ~40% calc
+      if (sub === 'math') {
+        const calcN = Math.round(n * 0.40);
+        const fillN = Math.round(n * 0.25);
+        const choiceN = Math.max(0, n - calcN - fillN);
+        return { choice: choiceN, fill: fillN, calc: calcN };
+      }
+      const choiceN = Math.round(n * 0.55);
+      const fillN = Math.max(0, n - choiceN);
+      return { choice: choiceN, fill: fillN, calc: 0 };
+    };
+
+    if (subject === 'chinese') {
+      const pool = buildChinesePoolForUnits((window.G4_CHINESE_UNITS || []).filter(matchLearnedAndTerm))
+        .filter((q) => q.subject === 'chinese');
+      return pickByKindTargets(pool, count, targetsFor('chinese', count, mode));
+    }
+    if (subject === 'english') {
+      const pool = buildEnglishPoolForUnits((window.G4_ENGLISH_UNITS || []).filter(matchLearnedAndTerm))
+        .filter((q) => q.subject === 'english');
+      return pickByKindTargets(pool, count, targetsFor('english', count, mode));
+    }
+    if (subject === 'math') {
+      const pool = buildMathPoolForUnits((window.G4_MATH_UNITS || []).filter(matchLearnedAndTerm), count)
+        .filter((q) => q.subject === 'math');
+      return pickByKindTargets(pool, count, targetsFor('math', count, mode));
+    }
+
+    // 'all' mixed mode: balanced across Math (with calc!), English, and Chinese
+    const mathN = Math.ceil(count * 0.35);
+    const enN = Math.ceil(count * 0.35);
+    const chN = Math.max(1, count - mathN - enN);
+    const maPicked = pickByKindTargets(
+      buildMathPoolForUnits((window.G4_MATH_UNITS || []).filter(matchLearnedAndTerm), mathN),
+      mathN, targetsFor('math', mathN, mode)
+    );
+    const enPicked = pickByKindTargets(
+      buildEnglishPoolForUnits((window.G4_ENGLISH_UNITS || []).filter(matchLearnedAndTerm)),
+      enN, targetsFor('english', enN, mode)
+    );
+    const chPicked = pickByKindTargets(
+      buildChinesePoolForUnits((window.G4_CHINESE_UNITS || []).filter(matchLearnedAndTerm)),
+      chN, targetsFor('chinese', chN, mode)
+    );
+    return shuffle([...maPicked, ...enPicked, ...chPicked]).slice(0, count);
   }
 
   function renderExamQuestion() {
@@ -1326,10 +1692,12 @@
     const host = document.getElementById('ex-question-host');
     host.innerHTML = '';
 
+    renderQuestionMeta(host, q);
+
     const stem = document.createElement('p'); stem.className = 'quiz-q'; stem.textContent = q.stem;
     host.appendChild(stem);
 
-    // Helper row: English pronunciation + 💡 Word Hint Button (English questions)
+    // Helper row: English pronunciation + 💡 Word Hint Button (English choice & fill!)
     let usedHint = false;
     const hintBox = document.createElement('div');
     hintBox.className = 'hint-card';
@@ -1385,9 +1753,11 @@
       if (usedHint || !ok) {
         addMistakeIfNew({
           unitId: q.unitId, term: q.term, subject: q.subject, unit: q.unit,
+          kind: q.kind, aliases: q.aliases || [], steps: q.steps || [],
+          inputHint: q.inputHint || '', speakEn: q.speakEn || '', caseInsensitive: Boolean(q.caseInsensitive),
           stem: q.stem, wrongAns: ok ? '（用提示答对）' : userAns, answer: q.answer,
           options: q.options || [],
-          reason: usedHint ? '用英语提示答对（需巩固）' : '考场错题',
+          reason: usedHint ? '用英语提示答对（需巩固）' : (q.kind === 'calc' ? '数学计算错题' : q.kind === 'fill' ? '填空默写错题' : '考场错题'),
           explain: q.explain
         }, true);
         saveState();
@@ -1396,7 +1766,7 @@
       fb.hidden = false;
       fb.className = `fb-box ${ok ? 'fb-box--ok' : 'fb-box--err'}`;
       fb.innerHTML = '';
-      const p = document.createElement('p'); p.style.margin = '0 0 0.55rem';
+      const p = document.createElement('p'); p.style.margin = '0 0 0.5rem';
       if (ok) {
         p.textContent = usedHint
           ? `💡 用提示答对啦（+${PTS_HINT_CORRECT} 分，已自动收入错题营方便复考）！${q.explain}`
@@ -1404,6 +1774,9 @@
       } else {
         p.textContent = `💡 正确答案是「${q.answer}」。${q.explain}（已自动收入错题营）`;
       }
+      fb.appendChild(p);
+      renderCalcStepsBox(fb, q.steps);
+
       const nextLabel = pos + 1 < questions.length ? '下一题 ➡' : '📊 交卷看成绩并结算积分！';
       const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn btn--sm btn--blue';
       nb.textContent = nextLabel;
@@ -1417,7 +1790,7 @@
         }
       });
       if (!ok) applyWrongDigestGate(nb, nextLabel);
-      fb.append(p, nb);
+      fb.appendChild(nb);
     };
 
     if (q.kind === 'choice') {
@@ -1444,32 +1817,17 @@
       });
       host.append(grid, fb);
     } else {
-      const form = document.createElement('form'); form.className = 'btn-row'; form.style.marginBottom = '0.65rem';
-      const inp = document.createElement('input');
-      inp.type = 'text'; inp.id = 'ex-answer-input'; inp.name = 'ex-answer'; inp.className = 'spell-input';
-      inp.setAttribute('aria-label', q.subject === 'english' ? '英文单词拼写答案' : '考场填空答案');
-      inp.placeholder = q.subject === 'english' ? '输入英文单词拼写' : '输入数字答案';
-      inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false;
-      const sub = document.createElement('button'); sub.type = 'submit'; sub.className = 'btn btn--green'; sub.textContent = '提交判卷';
-      lockTargets.push(sub);
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (locked) return;
-        if (readCtrl && readCtrl.isReadLocked()) {
-          notify('👀 别着急，先看清题目再提交哦～');
-          return;
+      renderFillOrCalcForm(host, q, {
+        inputId: 'ex-answer-input',
+        isLocked: () => locked,
+        isReadLocked: () => readCtrl && readCtrl.isReadLocked(),
+        lockTargets,
+        onSubmitAnswer: (ok, val) => {
+          locked = true;
+          recordAndProceed(ok, val);
         }
-        const val = inp.value.trim();
-        if (!val) { notify('请先写下答案再提交哦！'); inp.focus(); return; }
-        locked = true;
-        inp.disabled = true; sub.disabled = true;
-        const ok = q.caseInsensitive
-          ? val.toLowerCase() === q.answer.toLowerCase()
-          : val.replace(/\s+/g, '') === q.answer.replace(/\s+/g, '');
-        recordAndProceed(ok, val);
       });
-      form.append(inp, sub);
-      host.append(form, fb);
+      host.appendChild(fb);
     }
 
     readCtrl = attachReadBuffer(host, lockTargets, () => {
@@ -1557,10 +1915,15 @@
   }
 
   document.getElementById('start-exam-btn').addEventListener('click', () => {
-    const sub = activeExamSubject;
+    let sub = activeExamSubject;
     const term = document.getElementById('ex-term').value;
     const cnt = Number(document.getElementById('ex-count').value) || 20;
     const mode = document.getElementById('ex-mode').value;
+    if (mode === 'calc' && sub !== 'math') {
+      setExamSubject('math', false);
+      sub = 'math';
+      notify('🧮 已切换至【数学·北师大版】开始计算专项闯关！');
+    }
     const questions = buildExamPaper(sub, term, cnt, mode);
     if (!questions.length) {
       notify(`💡 当前【${subjectNameCN(sub)}】下没有勾选已学单元，先勾选学到第几单元再开考哦！`);
@@ -1673,10 +2036,14 @@
     document.getElementById('ch-lab-title').textContent = u.labLabel || '🔬 语文考点互动台';
     window.G4_LABS.renderChinese(u.labId, document.getElementById('ch-lab-stage'), u);
 
-    const q = u.quizzes[activeChineseQuizIdx % u.quizzes.length];
-    document.getElementById('ch-quiz-prog').textContent = `第 ${(activeChineseQuizIdx % u.quizzes.length) + 1} / ${u.quizzes.length} 题`;
+    const chQuizList = [
+      ...getPaperBankForUnit('chinese', u.id),
+      ...(u.quizzes || []).map((x) => ({ ...x, kind: 'choice', subject: 'chinese', term: u.term, unitId: u.id }))
+    ];
+    const q = chQuizList[activeChineseQuizIdx % chQuizList.length];
+    document.getElementById('ch-quiz-prog').textContent = `第 ${(activeChineseQuizIdx % chQuizList.length) + 1} / ${chQuizList.length} 题`;
     renderQuizWidget(document.getElementById('ch-quiz-host'), q, { term: u.term, subject: 'chinese', unit: `${u.unitNo}（人教版）`, unitId: u.id }, () => {
-      activeChineseQuizIdx = (activeChineseQuizIdx + 1) % u.quizzes.length; renderChineseAll();
+      activeChineseQuizIdx = (activeChineseQuizIdx + 1) % chQuizList.length; renderChineseAll();
     });
     updateMasterBtns();
   }
@@ -1708,14 +2075,27 @@
       top.innerHTML = `<span>${u.icon} ${u.unitNo}</span><span>${state.mastered[u.id] ? '⭐' : (isUnitLearned(u.id) ? '✅' : '')}</span>`;
       const sub = document.createElement('span'); sub.className = 'unit-btn-sub'; sub.textContent = u.name;
       b.append(top, sub);
-      b.addEventListener('click', () => { activeMathId = u.id; renderMathAll(); });
+      b.addEventListener('click', () => { activeMathId = u.id; activeMathQuizIdx = 0; activeMathCalcOnly = false; renderMathAll(); });
       host.appendChild(b);
     });
   }
 
   function renderMathQuiz() {
     const u = getActiveMath();
-    activeMathQuiz = window.G4_MATH_QUIZ_GEN.generate(u.id);
+    const bankList = getPaperBankForUnit('math', u.id);
+    const calcBtn = document.getElementById('ma-calc-only-btn');
+    if (calcBtn) {
+      calcBtn.setAttribute('aria-pressed', String(activeMathCalcOnly));
+      calcBtn.textContent = activeMathCalcOnly ? '✅ 计算专项中（点切全题型）' : '🧮 专练本单元计算题';
+    }
+    const filteredBank = activeMathCalcOnly ? bankList.filter((x) => x.kind === 'calc') : bankList;
+    if (filteredBank.length && (activeMathCalcOnly || activeMathQuizIdx % 4 !== 3)) {
+      activeMathQuiz = { ...filteredBank[activeMathQuizIdx % filteredBank.length] };
+    } else {
+      const genQ = window.G4_MATH_QUIZ_GEN.generate(u.id);
+      activeMathQuiz = { ...genQ, kind: 'choice', subject: 'math', term: u.term, unitId: u.id };
+    }
+    activeMathQuizIdx += 1;
     document.getElementById('ma-quiz-unit').textContent = `${u.unitNo} · ${u.name}`;
     document.getElementById('ma-trap-note').textContent = u.trap;
     renderQuizWidget(document.getElementById('ma-quiz-host'), activeMathQuiz, { term: u.term, subject: 'math', unit: `${u.unitNo.split('·')[0].trim()} · ${u.name}（北师大）`, unitId: u.id }, renderMathQuiz);
@@ -1731,6 +2111,12 @@
 
   document.getElementById('ma-search').addEventListener('input', renderMathSidebar);
   document.getElementById('ma-new-quiz-btn').addEventListener('click', renderMathQuiz);
+  document.getElementById('ma-calc-only-btn').addEventListener('click', () => {
+    activeMathCalcOnly = !activeMathCalcOnly;
+    activeMathQuizIdx = 0;
+    renderMathQuiz();
+    notify(activeMathCalcOnly ? '🧮 已切换为本单元【数学计算题】专项练习！' : '🔄 已切回本单元全题型同步卷练习！');
+  });
   document.getElementById('ma-master-btn').addEventListener('click', () => { const u = getActiveMath(); claimUnitMastery(u.id, `${u.unitNo} ${u.name}`); });
 
   /* ==================== TAB 4: ENGLISH (REN'AI 24 UNITS) ==================== */
@@ -1834,10 +2220,14 @@
 
     renderEnglishSpell(u);
 
-    const q = u.quizzes[activeEnglishQuizIdx % u.quizzes.length];
-    document.getElementById('en-quiz-prog').textContent = `第 ${(activeEnglishQuizIdx % u.quizzes.length) + 1} / ${u.quizzes.length} 题`;
+    const enQuizList = [
+      ...getPaperBankForUnit('english', u.id),
+      ...(u.quizzes || []).map((x) => ({ ...x, kind: 'choice', subject: 'english', term: u.term, unitId: u.id }))
+    ];
+    const q = enQuizList[activeEnglishQuizIdx % enQuizList.length];
+    document.getElementById('en-quiz-prog').textContent = `第 ${(activeEnglishQuizIdx % enQuizList.length) + 1} / ${enQuizList.length} 题`;
     renderQuizWidget(document.getElementById('en-quiz-host'), q, { term: u.term, subject: 'english', unit: `${u.unitNo}（仁爱版）`, unitId: u.id }, () => {
-      activeEnglishQuizIdx = (activeEnglishQuizIdx + 1) % u.quizzes.length; renderEnglishAll();
+      activeEnglishQuizIdx = (activeEnglishQuizIdx + 1) % enQuizList.length; renderEnglishAll();
     });
     updateMasterBtns();
   }
@@ -1850,17 +2240,28 @@
   });
   document.getElementById('en-master-btn').addEventListener('click', () => { const u = getActiveEnglish(); claimUnitMastery(u.id, `${u.unitNo} ${u.name}`); });
 
-  /* ==================== SHARED QUIZ WIDGET (WITH 2s READ BUFFER, SHUFFLE, HINT & 3s WRONG GATE) ==================== */
+  /* ==================== SHARED QUIZ WIDGET (3 TYPES + 2s BUFFER + SHUFFLE + HINT + STEPS + 3s GATE) ==================== */
   function addMistakeIfNew(entry, silent = false) {
     const ex = state.mistakes.find((m) => m.stem === entry.stem);
     if (ex) {
       ex.repairCount = 0; ex.wrongAns = entry.wrongAns;
+      if (entry.kind) ex.kind = entry.kind;
+      if (Array.isArray(entry.aliases) && entry.aliases.length) ex.aliases = entry.aliases;
+      if (Array.isArray(entry.steps) && entry.steps.length) ex.steps = entry.steps;
+      if (entry.inputHint) ex.inputHint = entry.inputHint;
+      if (entry.speakEn) ex.speakEn = entry.speakEn;
       if (!silent) { saveState(); notify('此题已在错题攻坚营中，已重新标为待攻克！'); }
       return;
     }
     state.mistakes.unshift({
       id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
       unitId: entry.unitId || '', term: entry.term || 'up', subject: entry.subject, unit: entry.unit,
+      kind: entry.kind || (Array.isArray(entry.options) && entry.options.length >= 2 ? 'choice' : 'fill'),
+      aliases: Array.isArray(entry.aliases) ? entry.aliases : [],
+      steps: Array.isArray(entry.steps) ? entry.steps : [],
+      inputHint: entry.inputHint || '',
+      speakEn: entry.speakEn || '',
+      caseInsensitive: Boolean(entry.caseInsensitive),
       stem: entry.stem, wrongAns: entry.wrongAns, answer: entry.answer, options: entry.options || [],
       reason: entry.reason || '概念没懂', explain: entry.explain, repairCount: 0, rewarded: false, createdAt: todayStr()
     });
@@ -1868,8 +2269,18 @@
   }
 
   function renderQuizWidget(host, quiz, meta, onNext) {
+    if (host._readTimer) { clearInterval(host._readTimer); host._readTimer = null; }
     host.innerHTML = '';
-    const qP = document.createElement('p'); qP.className = 'quiz-q'; qP.textContent = quiz.stem;
+    const qObj = {
+      ...quiz,
+      kind: quiz.kind || (Array.isArray(quiz.options) && quiz.options.length >= 2 ? 'choice' : 'fill'),
+      subject: quiz.subject || meta.subject,
+      unitId: quiz.unitId || meta.unitId
+    };
+
+    renderQuestionMeta(host, qObj);
+
+    const qP = document.createElement('p'); qP.className = 'quiz-q'; qP.textContent = qObj.stem;
     host.appendChild(qP);
 
     let usedHint = false;
@@ -1879,83 +2290,116 @@
     hintBox.hidden = true;
     let hintBtn = null;
 
-    if (meta.subject === 'english') {
+    if (meta.subject === 'english' || qObj.speakEn) {
       const hRow = document.createElement('div');
       hRow.className = 'btn-row';
       hRow.style.marginBottom = '0.55rem';
-      hintBtn = document.createElement('button');
-      hintBtn.type = 'button';
-      hintBtn.className = 'btn btn--sm btn--yellow';
-      hintBtn.textContent = `💡 单词小提示（答对得 +${PTS_HINT_CORRECT} 分）`;
-      hintBtn.addEventListener('click', () => {
-        if (locked) return;
-        usedHint = true;
-        hintBtn.disabled = true;
-        hintBtn.textContent = '💡 已查看提示（答对 +1 分并自动收错题营）';
-        hintBox.hidden = false;
-        hintBox.textContent = `💡 单词小提示：${buildEnglishWordHint({ ...quiz, unitId: meta.unitId, subject: 'english' })}`;
-      });
-      hRow.appendChild(hintBtn);
+      if (qObj.speakEn) {
+        const sp = document.createElement('button');
+        sp.type = 'button'; sp.className = 'btn btn--sm btn--blue';
+        sp.textContent = '🔊 听英语发音';
+        sp.addEventListener('click', () => speakEnglish(qObj.speakEn));
+        hRow.appendChild(sp);
+      }
+      if (meta.subject === 'english') {
+        hintBtn = document.createElement('button');
+        hintBtn.type = 'button';
+        hintBtn.className = 'btn btn--sm btn--yellow';
+        hintBtn.textContent = `💡 单词小提示（答对得 +${PTS_HINT_CORRECT} 分）`;
+        hintBtn.addEventListener('click', () => {
+          if (locked) return;
+          usedHint = true;
+          hintBtn.disabled = true;
+          hintBtn.textContent = '💡 已查看提示（答对 +1 分并自动收错题营）';
+          hintBox.hidden = false;
+          hintBox.textContent = `💡 单词小提示：${buildEnglishWordHint(qObj)}`;
+        });
+        hRow.appendChild(hintBtn);
+      }
       host.append(hRow, hintBox);
     }
 
-    const grid = document.createElement('div'); grid.className = 'opt-grid';
     const fb = document.createElement('div'); fb.hidden = true;
     const lockTargets = [];
     let readCtrl = null;
 
-    shuffle(quiz.options).forEach((opt) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn'; b.textContent = opt;
-      lockTargets.push(b);
-      b.addEventListener('click', () => {
-        if (locked) return;
-        if (readCtrl && readCtrl.isReadLocked()) {
-          notify('👀 别着急，先把题目读完再选哦～');
-          return;
-        }
-        locked = true;
-        if (readCtrl) readCtrl.clear();
-        if (hintBtn) hintBtn.disabled = true;
+    const handleJudge = (ok, userAns) => {
+      if (readCtrl) readCtrl.clear();
+      if (hintBtn) hintBtn.disabled = true;
+      fb.hidden = false;
+      fb.className = `fb-box ${ok ? 'fb-box--ok' : 'fb-box--err'}`;
+      fb.innerHTML = '';
+      const p = document.createElement('p'); p.style.margin = '0 0 0.5rem';
+      p.textContent = ok
+        ? (usedHint ? `💡 用提示答对啦（+${PTS_HINT_CORRECT} 分，已自动收入错题营）！${qObj.explain}` : `🎉 答对啦（+${PTS_CORRECT} 分）！${qObj.explain}`)
+        : `💡 差一点！正确答案是「${qObj.answer}」。${qObj.explain}（已自动收入错题营）`;
+      fb.appendChild(p);
+      renderCalcStepsBox(fb, qObj.steps);
 
-        const ok = opt === quiz.answer;
-        b.classList.add(ok ? 'is-correct' : 'is-wrong');
-        grid.querySelectorAll('.opt-btn').forEach((x) => {
-          x.disabled = true;
-          if (!ok && x.textContent === quiz.answer) x.classList.add('is-correct');
-        });
-
-        fb.hidden = false;
-        fb.className = `fb-box ${ok ? 'fb-box--ok' : 'fb-box--err'}`;
-        fb.innerHTML = '';
-        const p = document.createElement('p'); p.style.margin = '0 0 0.5rem';
-        p.textContent = ok
-          ? (usedHint ? `💡 用提示答对啦（+${PTS_HINT_CORRECT} 分，已自动收入错题营）！${quiz.explain}` : `🎉 答对啦（+${PTS_CORRECT} 分）！${quiz.explain}`)
-          : `💡 差一点！正确答案是「${quiz.answer}」。${quiz.explain}（已自动收入错题营）`;
-        fb.appendChild(p);
-
-        const row = document.createElement('div'); row.className = 'btn-row';
-        if (ok) {
-          awardQuizPoint(meta.unitId, meta.unit, usedHint);
-          if (usedHint) {
-            addMistakeIfNew({ ...meta, stem: quiz.stem, wrongAns: '（用提示答对）', answer: quiz.answer, options: quiz.options, reason: '用英语提示答对（需巩固）', explain: quiz.explain }, true);
-            saveState();
-          }
-        } else {
-          addMistakeIfNew({ ...meta, stem: quiz.stem, wrongAns: opt, answer: quiz.answer, options: quiz.options, reason: quiz.reason || '单元闯关错题', explain: quiz.explain }, true);
+      const mistakePayload = {
+        ...meta,
+        kind: qObj.kind, aliases: qObj.aliases || [], steps: qObj.steps || [],
+        inputHint: qObj.inputHint || '', speakEn: qObj.speakEn || '', caseInsensitive: Boolean(qObj.caseInsensitive),
+        stem: qObj.stem, answer: qObj.answer, options: qObj.options || [], explain: qObj.explain
+      };
+      if (ok) {
+        awardQuizPoint(meta.unitId, meta.unit, usedHint);
+        if (usedHint) {
+          addMistakeIfNew({ ...mistakePayload, wrongAns: '（用提示答对）', reason: '用英语提示答对（需巩固）' }, true);
           saveState();
         }
-        if (onNext) {
-          const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn btn--sm btn--blue';
-          nb.textContent = '下一题 ➡';
-          nb.addEventListener('click', () => { if (!nb.disabled) onNext(); });
-          if (!ok) applyWrongDigestGate(nb, '下一题 ➡');
-          row.appendChild(nb);
-        }
-        fb.appendChild(row);
+      } else {
+        addMistakeIfNew({ ...mistakePayload, wrongAns: userAns, reason: qObj.kind === 'calc' ? '数学计算错题' : '单元闯关错题' }, true);
+        saveState();
+      }
+
+      const row = document.createElement('div'); row.className = 'btn-row';
+      if (onNext) {
+        const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn btn--sm btn--blue';
+        nb.textContent = '下一题 ➡';
+        nb.addEventListener('click', () => { if (!nb.disabled) onNext(); });
+        if (!ok) applyWrongDigestGate(nb, '下一题 ➡');
+        row.appendChild(nb);
+      }
+      fb.appendChild(row);
+    };
+
+    if (qObj.kind === 'choice') {
+      const grid = document.createElement('div'); grid.className = 'opt-grid';
+      shuffle(qObj.options).forEach((opt) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn'; b.textContent = opt;
+        lockTargets.push(b);
+        b.addEventListener('click', () => {
+          if (locked) return;
+          if (readCtrl && readCtrl.isReadLocked()) {
+            notify('👀 别着急，先把题目读完再选哦～');
+            return;
+          }
+          locked = true;
+          const ok = opt === qObj.answer;
+          b.classList.add(ok ? 'is-correct' : 'is-wrong');
+          grid.querySelectorAll('.opt-btn').forEach((x) => {
+            x.disabled = true;
+            if (!ok && x.textContent === qObj.answer) x.classList.add('is-correct');
+          });
+          handleJudge(ok, opt);
+        });
+        grid.appendChild(b);
       });
-      grid.appendChild(b);
-    });
-    host.append(grid, fb);
+      host.append(grid, fb);
+    } else {
+      renderFillOrCalcForm(host, qObj, {
+        inputId: `unit-quiz-inp-${meta.subject}`,
+        isLocked: () => locked,
+        isReadLocked: () => readCtrl && readCtrl.isReadLocked(),
+        lockTargets,
+        onSubmitAnswer: (ok, val) => {
+          locked = true;
+          handleJudge(ok, val);
+        }
+      });
+      host.appendChild(fb);
+    }
     readCtrl = attachReadBuffer(host, lockTargets);
   }
 
@@ -1993,16 +2437,22 @@
       const t1 = document.createElement('span');
       t1.className = `tag ${m.subject === 'math' ? 'tag--red' : m.subject === 'english' ? 'tag--purple' : 'tag--blue'}`;
       t1.textContent = m.subject === 'math' ? '北师大数学' : m.subject === 'english' ? '仁爱英语' : '人教语文';
+      const inferredKind = m.kind || (Array.isArray(m.options) && m.options.length >= 2 ? 'choice' : 'fill');
+      const km = questionKindLabel(inferredKind);
+      const tKind = document.createElement('span');
+      tKind.className = `q-type-badge ${km.cls}`;
+      tKind.textContent = km.text;
       const t2 = document.createElement('span'); t2.className = 'tag'; t2.textContent = m.unit;
       const t3 = document.createElement('span'); t3.className = `tag ${fixed ? 'tag--green' : 'tag--orange'}`; t3.style.marginInlineStart = 'auto';
       t3.textContent = fixed ? '⭐ 已掌握 (2/2)' : `🔧 ${m.repairCount || 0}/2`;
-      meta.append(t1, t2, t3);
+      meta.append(t1, tKind, t2, t3);
 
       const stem = document.createElement('p'); stem.style.margin = '0'; stem.style.fontWeight = '800'; stem.textContent = m.stem;
       const det = document.createElement('details');
       const sum = document.createElement('summary'); sum.style.cursor = 'pointer'; sum.style.fontWeight = '700'; sum.textContent = '查看答案与解析';
       const ansP = document.createElement('p'); ansP.style.margin = '0.35rem 0 0'; ansP.textContent = `答案：${m.answer} ｜ ${m.explain}`;
       det.append(sum, ansP);
+      renderCalcStepsBox(det, m.steps);
 
       const acts = document.createElement('div'); acts.className = 'btn-row'; acts.style.marginTop = 'auto';
       const dr = document.createElement('button'); dr.type = 'button'; dr.className = 'btn btn--sm btn--green';
@@ -2027,12 +2477,23 @@
   function renderDrill() {
     clearManagedTimers();
     const m = drillQueue[drillPos];
+    const mKind = m.kind || (Array.isArray(m.options) && m.options.length >= 2 ? 'choice' : 'fill');
+    const mObj = { ...m, kind: mKind };
     document.getElementById('drill-counter').textContent = `第 ${drillPos + 1} / ${drillQueue.length} 题 · ${m.unit}`;
     const host = document.getElementById('drill-host'); host.innerHTML = '';
+    renderQuestionMeta(host, mObj);
     const qP = document.createElement('p'); qP.className = 'quiz-q'; qP.textContent = m.stem; host.appendChild(qP);
+    if (m.speakEn) {
+      const spBtn = document.createElement('button'); spBtn.type = 'button'; spBtn.className = 'btn btn--sm btn--blue';
+      spBtn.style.marginBottom = '0.6rem';
+      spBtn.textContent = '🔊 听英语发音';
+      spBtn.addEventListener('click', () => speakEnglish(m.speakEn));
+      host.appendChild(spBtn);
+    }
     const fb = document.createElement('div'); fb.hidden = true;
     const lockTargets = [];
     let readCtrl = null;
+    let locked = false;
 
     const finish = (ok) => {
       if (readCtrl) readCtrl.clear();
@@ -2054,6 +2515,8 @@
       } else if (!ok && target) { target.repairCount = 0; saveState(); }
       const p = document.createElement('p'); p.style.margin = '0 0 0.5rem';
       p.textContent = ok ? `🎉 答对了！${m.explain}（掌握进度 ${target ? target.repairCount : 1}/2）` : `💡 正确答案是「${m.answer}」。${m.explain}`;
+      fb.appendChild(p);
+      renderCalcStepsBox(fb, m.steps);
       const nextLabel = drillPos + 1 < drillQueue.length ? '下一道错题 ➡' : '完成本轮攻坚';
       const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn btn--sm btn--blue';
       nb.textContent = nextLabel;
@@ -2063,11 +2526,10 @@
         else { document.getElementById('drill-zone').hidden = true; renderMistakes(); }
       });
       if (!ok) applyWrongDigestGate(nb, nextLabel);
-      fb.append(p, nb); renderMistakes();
+      fb.appendChild(nb); renderMistakes();
     };
 
-    if (Array.isArray(m.options) && m.options.length >= 2) {
-      let locked = false;
+    if (mKind === 'choice' && Array.isArray(m.options) && m.options.length >= 2) {
       const g = document.createElement('div'); g.className = 'opt-grid';
       shuffle(m.options).forEach((opt) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn'; b.textContent = opt;
@@ -2091,22 +2553,22 @@
       });
       host.append(g, fb);
     } else {
-      let locked = false;
-      const form = document.createElement('form'); form.className = 'btn-row';
-      const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'drill-open-input'; inp.name = 'drill-open-answer'; inp.className = 'spell-input'; inp.placeholder = '输入你的答案'; inp.setAttribute('aria-label', '错题作答输入框');
-      inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false;
-      const sub = document.createElement('button'); sub.type = 'submit'; sub.className = 'btn btn--sm btn--green'; sub.textContent = '提交检查';
-      lockTargets.push(sub);
-      form.addEventListener('submit', (e) => {
-        e.preventDefault(); if (locked) return;
-        if (readCtrl && readCtrl.isReadLocked()) { notify('👀 别着急，先读完错题再提交哦～'); return; }
-        const v = inp.value.trim(); if (!v) { notify('请先写答案哦！'); return; }
-        locked = true; inp.disabled = true; sub.disabled = true;
-        finish(v.replace(/\s+/g, '').toLowerCase() === m.answer.replace(/\s+/g, '').toLowerCase());
+      renderFillOrCalcForm(host, mObj, {
+        inputId: 'drill-open-input',
+        isLocked: () => locked,
+        isReadLocked: () => readCtrl && readCtrl.isReadLocked(),
+        lockTargets,
+        onSubmitAnswer: (ok) => {
+          locked = true;
+          finish(ok);
+        }
       });
-      form.append(inp, sub); host.append(form, fb);
+      host.appendChild(fb);
     }
-    readCtrl = attachReadBuffer(host, lockTargets);
+    readCtrl = attachReadBuffer(host, lockTargets, () => {
+      const inp = document.getElementById('drill-open-input');
+      if (inp && !inp.disabled) inp.focus();
+    });
   }
 
   document.getElementById('start-drill-btn').addEventListener('click', () => startDrill(getFilteredMistakes().filter((m) => (m.repairCount || 0) < 2)));
@@ -2321,7 +2783,71 @@
     window.print();
   });
 
+  /* ==================== PAPER SOURCES CATALOG DIALOG & BANK SUMMARY ==================== */
+  const psDlg = document.getElementById('paper-sources-dialog');
+  let psActiveSub = 'math';
+
+  function updatePaperBankSummaryUI() {
+    const el = document.getElementById('ex-bank-summary');
+    const st = window.G4_PAPER_STATS;
+    if (!el || !st) return;
+    el.textContent = `📚 同步试卷题库：新增 ${st.total} 道真卷精选题（选择 ${st.byKind.choice} · 填空 ${st.byKind.fill} · 数学计算 ${st.byKind.calc}，Python 全量验算 0 误），覆盖全 ${st.unitsCovered} 单元 ${st.papersReferenced} 套公开参考卷`;
+  }
+
+  function renderPaperSourcesModal() {
+    const st = window.G4_PAPER_STATS;
+    const ov = document.getElementById('ps-overview');
+    if (ov && st) {
+      ov.textContent = `全 54 单元同步试卷题库共 ${st.total} 题（语文 ${st.bySubject.chinese.choice + st.bySubject.chinese.fill} 题 · 数学 ${st.bySubject.math.choice + st.bySubject.math.fill + st.bySubject.math.calc} 题含 ${st.byKind.calc} 道计算题 · 英语 ${st.bySubject.english.choice + st.bySubject.english.fill} 题），另含原 120 单元精选题与数学动态变式机。所有数学计算题均经 Python 自动验算！`;
+    }
+    document.querySelectorAll('.ps-tab-btn').forEach((b) => {
+      b.setAttribute('aria-selected', String(b.dataset.psSub === psActiveSub));
+    });
+    const host = document.getElementById('ps-list-host');
+    if (!host) return;
+    host.innerHTML = '';
+    const units = getUnitsBySubject(psActiveSub);
+    const sources = window.G4_PAPER_SOURCES || {};
+    units.forEach((u) => {
+      const qs = getPaperBankForUnit(psActiveSub, u.id);
+      const cCnt = qs.filter((x) => x.kind === 'choice').length;
+      const fCnt = qs.filter((x) => x.kind === 'fill').length;
+      const kCnt = qs.filter((x) => x.kind === 'calc').length;
+      const card = document.createElement('div');
+      card.className = 'ps-unit-card';
+      const head = document.createElement('div');
+      head.className = 'ps-unit-head';
+      const title = document.createElement('span');
+      title.textContent = `${u.icon} ${u.unitNo} · ${u.cn || u.theme || u.name}`;
+      const badge = document.createElement('span');
+      badge.className = 'tag tag--blue';
+      badge.textContent = psActiveSub === 'math'
+        ? `选择 ${cCnt} · 填空 ${fCnt} · 计算 ${kCnt}`
+        : `选择 ${cCnt} · 填空 ${fCnt}`;
+      head.append(title, badge);
+      const ul = document.createElement('ul');
+      ul.className = 'ps-paper-ul';
+      (sources[u.id] || []).forEach((pName) => {
+        const li = document.createElement('li');
+        li.textContent = pName;
+        ul.appendChild(li);
+      });
+      card.append(head, ul);
+      host.appendChild(card);
+    });
+  }
+
+  document.getElementById('ex-open-sources-btn')?.addEventListener('click', () => {
+    psActiveSub = activeExamSubject === 'all' ? 'math' : activeExamSubject;
+    renderPaperSourcesModal();
+    psDlg.showModal();
+  });
+  document.querySelectorAll('.ps-tab-btn').forEach((b) => {
+    b.addEventListener('click', () => { psActiveSub = b.dataset.psSub; renderPaperSourcesModal(); });
+  });
+
   /* ==================== BOOT ==================== */
+  updatePaperBankSummaryUI();
   setExamSubject('english', false);
   renderHeaderStats();
   renderMap();

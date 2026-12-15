@@ -196,6 +196,11 @@
             </div>
           </div>
 
+          <div class="bank-info-bar" style="margin-bottom:0.85rem;">
+            <span id="ex-bank-summary" class="bank-summary-txt">📚 同步试卷题库：已收录 680 道同步卷精选题（含选择 + 填空 + 数学计算）· 覆盖全 54 单元</span>
+            <button type="button" id="ex-open-sources-btn" class="btn btn--sm">📋 查看 54 单元参考卷清单</button>
+          </div>
+
           <div class="exam-config-grid">
             <div class="fg">
               <label for="ex-subject">答题科目（与上方快捷栏同步锁死）</label>
@@ -223,10 +228,12 @@
               </select>
             </div>
             <div class="fg">
-              <label for="ex-mode">题型偏好</label>
+              <label for="ex-mode">题型模式（支持选择 / 填空 / 数学计算）</label>
               <select id="ex-mode">
-                <option value="mixed">✍️ 混合实战（选择 + 英语拼写/数学填空）</option>
+                <option value="mixed" selected>✍️ 全真试卷混编（选择 + 填空 + 数学计算）</option>
                 <option value="choice">☑️ 纯选择题（快速点选）</option>
+                <option value="fill">📝 专项填空 / 古诗默写 / 单词拼写</option>
+                <option value="calc">🧮 数学计算专项（口算/竖式/简算/方程）</option>
               </select>
             </div>
           </div>
@@ -281,7 +288,7 @@
         <div class="panel-head">
           <div>
             <h2><span aria-hidden="true">🔧</span> 四年级全科错题攻坚营（修好每题 +3 积分）</h2>
-            <p class="panel-desc">已预置 20 道语文人教版 + 数学北师大版 + 英语仁爱版高频易错题；每题连对 2 次彻底掌握，立刻发放 <strong>+3 积分</strong>（复考自动打乱选项防背位置）！</p>
+            <p class="panel-desc">全面支持<strong>选择题、填空题、数学计算题</strong>三种题型重练与分步讲解；每题连对 2 次彻底掌握，立刻发放 <strong>+3 积分</strong>（复考自动打乱选项防背位置）！</p>
           </div>
           <div class="btn-row">
             <button type="button" id="open-add-mistake-btn" class="btn btn--red">＋ 录入新错题</button>
@@ -365,7 +372,7 @@
             </article>
 
             <article class="card">
-              <h3><span aria-hidden="true">✅</span> 本单元阅读闯关题（答对 +2 积分） <span class="tag tag--blue" id="ch-quiz-prog">第 1 / 3 题</span></h3>
+              <h3><span aria-hidden="true">✅</span> 本单元试卷闯关题（选择+填空 · 答对 +2 积分） <span class="tag tag--blue" id="ch-quiz-prog">第 1 / 15 题</span></h3>
               <div id="ch-quiz-host" class="quiz-box"></div>
             </article>
           </div>
@@ -397,9 +404,10 @@
           <article class="card" id="ma-lab-card"></article>
 
           <article class="card">
-            <h3><span aria-hidden="true">🎯</span> 北师大变式出题机（答对 +2 积分） <span class="tag tag--red" id="ma-quiz-unit">单元</span></h3>
+            <h3><span aria-hidden="true">🎯</span> 北师大同步卷 & 计算闯关（选择/填空/计算 · +2分） <span class="tag tag--red" id="ma-quiz-unit">单元</span></h3>
             <div class="btn-row" style="margin-bottom:0.7rem;">
-              <button type="button" id="ma-new-quiz-btn" class="btn btn--sm btn--yellow">🔄 换一道变式题</button>
+              <button type="button" id="ma-new-quiz-btn" class="btn btn--sm btn--yellow">🔄 换一道同步题</button>
+              <button type="button" id="ma-calc-only-btn" class="btn btn--sm btn--orange">🧮 专练本单元计算题</button>
               <button type="button" id="ma-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+10分)</button>
             </div>
             <div id="ma-quiz-host" class="quiz-box"></div>
@@ -453,7 +461,7 @@
             </article>
 
             <article class="card">
-              <h3><span aria-hidden="true">✅</span> 本单元仁爱英语闯关题（答对 +2 积分 · 支持单词小提示） <span class="tag tag--purple" id="en-quiz-prog">第 1 / 3 题</span></h3>
+              <h3><span aria-hidden="true">✅</span> 本单元仁爱试卷闯关（选择+拼写填空 · +2分 · 支持小提示） <span class="tag tag--purple" id="en-quiz-prog">第 1 / 14 题</span></h3>
               <div id="en-quiz-host" class="quiz-box"></div>
             </article>
           </div>
@@ -729,12 +737,33 @@
     </div>
   </dialog>
 
+  <!-- MODAL 7: 54-Unit Referenced Public Unit Test Papers Catalog -->
+  <dialog id="paper-sources-dialog" closedby="any" aria-labelledby="ps-title">
+    <div class="dlg-head">
+      <h2 id="ps-title">📋 全 54 单元同步试卷题库与参考卷清单</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="paper-sources-dialog">关闭</button>
+    </div>
+    <div class="dlg-body">
+      <p id="ps-overview" style="margin:0 0 0.7rem; font-size:0.88rem; color:var(--text-muted); font-weight:700;"></p>
+      <div class="lu-tabs" role="tablist" aria-label="切换参考卷科目">
+        <button type="button" role="tab" class="ps-tab-btn" data-ps-sub="math" aria-selected="true">📐 数学·北师大 (14)</button>
+        <button type="button" role="tab" class="ps-tab-btn" data-ps-sub="chinese" aria-selected="false">📖 语文·人教 (16)</button>
+        <button type="button" role="tab" class="ps-tab-btn" data-ps-sub="english" aria-selected="false">🔤 英语·仁爱 (24)</button>
+      </div>
+      <div id="ps-list-host" class="ps-list-host"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn--blue" data-close-dialog="paper-sources-dialog">我知道了</button>
+    </div>
+  </dialog>
+
   <script src="../shared/cloud-sync.js"></script>
   <script>window.EDU_CLOUD && window.EDU_CLOUD.attachGrade('g4');</script>
   <script src="./audio-manifest.js"></script>
   <script src="./data-chinese.js"></script>
   <script src="./data-math-bs.js"></script>
   <script src="./data-english-ra.js"></script>
+  <script src="./data-paper-bank.js"></script>
   <script src="./labs-g4.js"></script>
   <script src="./app.js"></script>
 </body>

@@ -361,6 +361,83 @@ button, a, .map-tile, .opt-btn, .tab-btn, .subtab-btn { touch-action: manipulati
 }
 .learned-summary-txt { font-weight: 800; font-size: 0.88rem; color: #4c1d95; }
 
+.bank-info-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.55rem 0.85rem; border-radius: 12px; background: #f0f9ff; border: 1.5px solid #7dd3fc;
+}
+.bank-summary-txt { font-weight: 800; font-size: 0.85rem; color: #0c4a6e; }
+
+/* 3-Type Question Badges, Fill Form, Math Keypad & Step-by-Step Solutions */
+.q-type-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem;
+}
+.q-type-badge {
+  display: inline-flex; align-items: center; gap: 0.22rem; padding: 0.16rem 0.58rem;
+  border-radius: 999px; font-size: 0.78rem; font-weight: 900; border: 1.5px solid currentColor;
+}
+.q-type-badge--choice { background: #dbeafe; color: #1d4ed8; }
+.q-type-badge--fill { background: #ede9fe; color: #6d28d9; }
+.q-type-badge--calc { background: #ffedd5; color: #c2410c; }
+.q-source-tag {
+  font-size: 0.75rem; font-weight: 700; color: var(--text-muted); background: #f1f5f9;
+  padding: 0.14rem 0.5rem; border-radius: 7px; border: 1px solid #cbd5e1; max-width: 100%;
+}
+
+.fill-answer-form {
+  display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.7rem;
+}
+.fill-label { font-weight: 800; font-size: 0.88rem; color: var(--text-main); }
+.fill-input-row {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch;
+}
+.fill-input {
+  font: inherit; font-size: max(1rem, 1.08em); font-weight: 800; letter-spacing: 0.03em;
+  min-height: 48px; padding: 0.5rem 0.8rem; border-radius: 11px;
+  border: 2.5px solid #4f46e5; background: #ffffff; color: var(--text-main);
+  flex: 1 1 200px; min-width: 0;
+}
+.fill-input--calc { border-color: var(--c-orange); font-size: max(1.1rem, 1.18em); }
+.fill-input:disabled { background: #f1f5f9; opacity: 0.8; }
+.fill-hint-txt { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin: 0; }
+
+.calc-keypad {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.36rem;
+  padding: 0.55rem; border-radius: 13px; background: #fff7ed; border: 2px solid #fdba74;
+}
+.calc-key {
+  min-height: 46px; padding: 0.3rem 0.2rem; border-radius: 10px; border: 2px solid var(--border-dark);
+  background: #ffffff; color: var(--text-main); font: inherit; font-size: 1.02rem; font-weight: 900;
+  cursor: pointer; box-shadow: 0 2px 0 #cbd5e1; touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.calc-key:hover:not(:disabled) { background: #ffedd5; }
+.calc-key:active:not(:disabled) { transform: translateY(1px); }
+.calc-key--sym { background: #fef3c7; color: #92400e; font-size: 0.94rem; }
+.calc-key--act { background: #fee2e2; color: #991b1b; font-size: 0.86rem; }
+.calc-key:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.calc-steps-box {
+  margin: 0.55rem 0 0.65rem; padding: 0.65rem 0.8rem; border-radius: 10px;
+  background: #ffffff; border: 1.5px solid #93c5fd; color: var(--text-main);
+}
+.calc-steps-title { font-weight: 900; font-size: 0.86rem; color: #1d4ed8; margin: 0 0 0.3rem; }
+.calc-steps-list { margin: 0; padding-inline-start: 1.25rem; font-size: 0.88rem; line-height: 1.65; }
+
+/* Paper Sources Dialog */
+.ps-tab-btn { min-height: 40px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; color: #334155; }
+.ps-tab-btn[aria-selected="true"] { background: #ffffff; color: var(--text-main); box-shadow: 0 2px 6px rgba(15,23,42,0.1); }
+.ps-list-host { display: flex; flex-direction: column; gap: 0.55rem; }
+.ps-unit-card {
+  padding: 0.65rem 0.8rem; border-radius: 12px; border: 1.5px solid var(--border-soft); background: #f8fafc;
+}
+.ps-unit-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.35rem; margin-bottom: 0.35rem; font-weight: 900; font-size: 0.9rem; }
+.ps-paper-ul { margin: 0; padding-inline-start: 1.15rem; font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+
+@media (pointer: coarse) {
+  .fill-input { min-height: 52px; }
+  .calc-key { min-height: 48px; }
+}
+
 .read-buffer-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem;
   padding: 0.45rem 0.72rem; border-radius: 10px; margin-bottom: 0.65rem;
