@@ -90,9 +90,10 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
-        if (p && typeof p === 'object' && Array.isArray(p.mistakes)) {
-          const existingIds = new Set(p.mistakes.map((x) => x.id));
-          const mergedMistakes = [...p.mistakes];
+        if (p && typeof p === 'object') {
+          const rawMistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
+          const existingIds = new Set(rawMistakes.map((x) => x.id));
+          const mergedMistakes = [...rawMistakes];
           window.G4_DEFAULT_MISTAKES.forEach((dm) => {
             if (!existingIds.has(dm.id)) mergedMistakes.push({ ...dm, options: [...dm.options] });
           });
