@@ -110,26 +110,52 @@
           <div class="progress-fill" id="map-goal-fill" style="width:0%;"></div>
         </div>
         <div class="rules-strip">
-          <span>📝 考场/单元答对：<strong>+10 分/题</strong></span>
-          <span>🌟 考场正确率≥80%：<strong>额外 +30 分</strong></span>
-          <span>🏆 首次掌握单元：<strong>+50 分/单元</strong></span>
-          <span>🔧 修好错题：<strong>+25 分/题</strong></span>
+          <span>📝 考场/单元答对：<strong>+2 分/题</strong></span>
+          <span>💡 用提示答对：<strong>+1 分/题</strong></span>
+          <span>🌟 考场≥80%高分奖：<strong>额外 +5 分</strong></span>
+          <span>🏆 首次掌握单元：<strong>+10 分/单元</strong></span>
+          <span>🔧 修好错题：<strong>+3 分/题</strong></span>
           <span>🛍️ 兑换限定：<strong>仅限拼多多选品</strong></span>
+        </div>
+        <div class="learned-strip-bar" style="margin-top:0.75rem;">
+          <span id="map-learned-summary" class="learned-summary-txt">📌 学到哪考哪：英语已学 4/24 · 语文 4/16 · 数学 4/14</span>
+          <div class="btn-row">
+            <button type="button" id="map-open-learned-btn" class="btn btn--sm btn--purple">⚙️ 设置已学单元</button>
+            <button type="button" id="map-open-flash-btn" class="btn btn--sm btn--blue">⚡ 1分钟英语单词速背</button>
+          </div>
         </div>
       </article>
 
       <article class="card">
-        <h3><span aria-hidden="true">📖</span> 四年级语文 · 统编人教版（上册 8 + 下册 8） <span class="tag tag--blue" id="map-ch-cnt">16 单元</span></h3>
+        <div class="subject-card-head">
+          <button type="button" class="subject-jump-btn subject-jump-btn--blue" data-jump-subject="chinese">
+            <span class="sj-title"><span aria-hidden="true">📖</span> 四年级语文 · 统编人教版（上册 8 + 下册 8）</span>
+            <span class="sj-meta"><span class="tag tag--blue" id="map-ch-cnt">16 单元</span><span class="sj-go">点此进入语文 ➡</span></span>
+          </button>
+          <button type="button" class="btn btn--sm btn--blue" data-quick-exam="chinese">🎯 专考语文 (20题)</button>
+        </div>
         <div id="map-chinese-grid" class="map-grid"></div>
       </article>
 
       <article class="card">
-        <h3><span aria-hidden="true">📐</span> 四年级数学 · 北师大版（上册 8 + 下册 6） <span class="tag tag--red" id="map-ma-cnt">14 单元</span></h3>
+        <div class="subject-card-head">
+          <button type="button" class="subject-jump-btn subject-jump-btn--red" data-jump-subject="math">
+            <span class="sj-title"><span aria-hidden="true">📐</span> 四年级数学 · 北师大版（上册 8 + 下册 6）</span>
+            <span class="sj-meta"><span class="tag tag--red" id="map-ma-cnt">14 单元</span><span class="sj-go">点此进入数学 ➡</span></span>
+          </button>
+          <button type="button" class="btn btn--sm btn--red" data-quick-exam="math">🎯 专考数学 (20题)</button>
+        </div>
         <div id="map-math-grid" class="map-grid"></div>
       </article>
 
       <article class="card">
-        <h3><span aria-hidden="true">🔤</span> 四年级英语 · 仁爱科普版（上册 12 + 下册 12） <span class="tag tag--purple" id="map-en-cnt">24 单元</span></h3>
+        <div class="subject-card-head">
+          <button type="button" class="subject-jump-btn subject-jump-btn--purple" data-jump-subject="english">
+            <span class="sj-title"><span aria-hidden="true">🔤</span> 四年级英语 · 仁爱科普版（上册 12 + 下册 12）</span>
+            <span class="sj-meta"><span class="tag tag--purple" id="map-en-cnt">24 单元</span><span class="sj-go">点此进入英语 ➡</span></span>
+          </button>
+          <button type="button" class="btn btn--sm btn--purple" data-quick-exam="english">🎯 专考英语 (20题)</button>
+        </div>
         <div id="map-english-grid" class="map-grid"></div>
       </article>
     </section>
@@ -138,39 +164,62 @@
     <section id="panel-exam" role="tabpanel" aria-labelledby="tab-exam" hidden>
       <div class="exam-subtabs" role="group" aria-label="切换答题考场与错题攻坚营">
         <button type="button" id="subtab-exam-btn" class="subtab-btn" aria-pressed="true">🎯 全科综合答题闯关考场（赚拼多多积分）</button>
-        <button type="button" id="subtab-mistakes-btn" class="subtab-btn" aria-pressed="false">🔧 错题攻坚营（待修 <span id="subtab-pending-cnt">0</span> 题 · 修好+25分）</button>
+        <button type="button" id="subtab-mistakes-btn" class="subtab-btn" aria-pressed="false">🔧 错题攻坚营（待修 <span id="subtab-pending-cnt">0</span> 题 · 修好+3分）</button>
       </div>
 
       <!-- SUB-VIEW A: COMPREHENSIVE EXAM HALL -->
       <div id="view-exam-hall">
+        <!-- Prominent Top Subject Switcher Bar (100% strict subject lock, zero mixing) -->
+        <div class="exam-subject-bar" role="group" aria-label="选择本场考试科目">
+          <button type="button" class="ex-sub-pill" data-ex-sub="english" aria-pressed="true">🔤 英语·仁爱版</button>
+          <button type="button" class="ex-sub-pill" data-ex-sub="chinese" aria-pressed="false">📖 语文·人教版</button>
+          <button type="button" class="ex-sub-pill" data-ex-sub="math" aria-pressed="false">📐 数学·北师大</button>
+          <button type="button" class="ex-sub-pill" data-ex-sub="all" aria-pressed="false">🌟 全科综合</button>
+        </div>
+
         <article id="exam-setup-card" class="card card--exam-setup">
-          <h2><span aria-hidden="true">🎯</span> 四年级全科综合答题闯关考场</h2>
-          <p class="panel-desc" style="margin-bottom:0.9rem;">自由选择科目、册别、题量与题型（含<strong>选择题 + 仁爱英语手写拼写 + 北师大数学填空</strong>），交卷自动判分结算拼多多积分，答错题支持一键收入错题营！</p>
+          <div class="goal-top">
+            <h2><span aria-hidden="true">🎯</span> 四年级答题闯关考场（学到哪考哪 · 严禁串科）</h2>
+            <span class="tag tag--purple" id="ex-lock-banner">当前锁定：仅考【英语·仁爱版】</span>
+          </div>
+          <p class="panel-desc" style="margin-bottom:0.75rem;">严格只从您勾选的<strong>已学单元</strong>抽题！答对 <strong>+2 分/题</strong>（英语用提示答对 <strong>+1 分</strong>并自动收错题），正确率≥80% 再奖 <strong>+5 分</strong>；每题 2 秒审题缓冲 + 随机洗牌 + 错题 3 秒讲解，拒绝乱点瞎蒙！</p>
+
+          <!-- Learned Units Bar + Quick Progress Picker -->
+          <div class="learned-strip-bar" style="margin-bottom:0.85rem;">
+            <div>
+              <strong id="ex-learned-status" style="display:block; font-size:0.9rem;">📌 已学单元范围：正在加载…</strong>
+              <span id="ex-learned-hint" style="font-size:0.82rem; color:var(--text-muted);">勾选学到第几单元，彻底告别考到没学过的单元！</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="ex-open-learned-btn" class="btn btn--sm btn--purple">⚙️ 勾选已学单元</button>
+              <button type="button" id="ex-open-flash-btn" class="btn btn--sm btn--yellow">⚡ 考前 1 分钟单词速背</button>
+            </div>
+          </div>
 
           <div class="exam-config-grid">
             <div class="fg">
-              <label for="ex-subject">选择答题科目</label>
+              <label for="ex-subject">答题科目（与上方快捷栏同步锁死）</label>
               <select id="ex-subject">
+                <option value="english" selected>🔤 仅考英语 · 仁爱版（绝不混其他科）</option>
+                <option value="chinese">📖 仅考语文 · 人教版（绝不混其他科）</option>
+                <option value="math">📐 仅考数学 · 北师大版（绝不混其他科）</option>
                 <option value="all">🌟 语数英全科混合大闯关</option>
-                <option value="english">🔤 英语 · 仁爱版（单词+拼写+语法）</option>
-                <option value="math">📐 数学 · 北师大版（运算律+数对+方程等）</option>
-                <option value="chinese">📖 语文 · 人教版（古诗文+科普+阅读）</option>
               </select>
             </div>
             <div class="fg">
-              <label for="ex-term">选择册别范围</label>
+              <label for="ex-term">册别筛选</label>
               <select id="ex-term">
-                <option value="all">四年级全年（上+下册）</option>
-                <option value="up">仅考四年级上册</option>
-                <option value="down">仅考四年级下册</option>
+                <option value="all">全部已学单元（上+下册）</option>
+                <option value="up">仅四年级上册已学单元</option>
+                <option value="down">仅四年级下册已学单元</option>
               </select>
             </div>
             <div class="fg">
-              <label for="ex-count">本场题量</label>
+              <label for="ex-count">本场题量（默认 20 题）</label>
               <select id="ex-count">
-                <option value="5">⚡ 5 题快练（满分最多 +80 分）</option>
-                <option value="10" selected>📝 10 题标准测验（满分最多 +130 分）</option>
-                <option value="15">🏆 15 题学霸大考（满分最多 +180 分）</option>
+                <option value="10">⚡ 10 题热身（满分最多 +25 分）</option>
+                <option value="15">📝 15 题进阶（满分最多 +35 分）</option>
+                <option value="20" selected>🏆 20 题标准闯关（满分最多 +45 分）</option>
               </select>
             </div>
             <div class="fg">
@@ -184,7 +233,7 @@
 
           <div class="btn-row" style="margin-top:0.4rem;">
             <button type="button" id="start-exam-btn" class="btn btn--blue" style="min-width:210px; font-size:1.02rem;">🚀 立刻开始答题闯关！</button>
-            <span class="tag tag--gold" id="exam-daily-cap-tag">今日考场还可赚：200 积分</span>
+            <span class="tag tag--gold" id="exam-daily-cap-tag">今日考场还可赚：80 / 80 积分</span>
           </div>
         </article>
 
@@ -210,14 +259,16 @@
             <h2><span aria-hidden="true">🏆</span> 本场答题成绩单</h2>
             <span class="tag tag--gold" id="ex-res-grade">学霸通关</span>
           </div>
+          <div id="ex-guard-banner" class="guard-warn-banner" hidden></div>
           <div class="pdd-summary-grid" style="margin-bottom:0.85rem;">
-            <div class="pdd-stat-box"><span class="pdd-stat-lbl">本场得分</span><strong class="pdd-stat-val" id="ex-res-score">100 分</strong></div>
-            <div class="pdd-stat-box"><span class="pdd-stat-lbl">答对题数</span><strong class="pdd-stat-val" style="color:var(--c-green);" id="ex-res-correct">10 / 10</strong></div>
-            <div class="pdd-stat-box"><span class="pdd-stat-lbl">本次赚取积分</span><strong class="pdd-stat-val" style="color:var(--c-orange);" id="ex-res-points">+130 分</strong></div>
-            <div class="pdd-stat-box"><span class="pdd-stat-lbl">当前总积分</span><strong class="pdd-stat-val" id="ex-res-total-pts">130 分</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">本场得分 / 平均用时</span><strong class="pdd-stat-val" id="ex-res-score">100 分</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">答对题数</span><strong class="pdd-stat-val" style="color:var(--c-green);" id="ex-res-correct">20 / 20</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">本次赚取积分</span><strong class="pdd-stat-val" style="color:var(--c-orange);" id="ex-res-points">+45 分</strong></div>
+            <div class="pdd-stat-box"><span class="pdd-stat-lbl">当前总积分</span><strong class="pdd-stat-val" id="ex-res-total-pts">45 分</strong></div>
           </div>
           <div id="ex-res-review" class="review-list"></div>
           <div class="btn-row" style="margin-top:0.85rem;">
+            <button type="button" id="ex-res-flash-btn" class="btn btn--yellow">⚡ 背 1 分钟单词再战</button>
             <button type="button" id="ex-save-wrongs-btn" class="btn btn--orange" hidden>🔧 将本场错题一键收入错题营</button>
             <button type="button" id="ex-retry-btn" class="btn btn--blue">🔄 再考一套新卷</button>
             <button type="button" id="ex-go-mall-btn" class="btn btn--green">🎁 去拼多多商城兑玩具</button>
@@ -229,8 +280,8 @@
       <div id="view-mistakes-hall" hidden>
         <div class="panel-head">
           <div>
-            <h2><span aria-hidden="true">🔧</span> 四年级全科错题攻坚营（修好每题 +25 积分）</h2>
-            <p class="panel-desc">已预置 20 道语文人教版 + 数学北师大版 + 英语仁爱版高频易错题；每题连对 2 次彻底掌握，立刻发放 <strong>+25 积分</strong>！</p>
+            <h2><span aria-hidden="true">🔧</span> 四年级全科错题攻坚营（修好每题 +3 积分）</h2>
+            <p class="panel-desc">已预置 20 道语文人教版 + 数学北师大版 + 英语仁爱版高频易错题；每题连对 2 次彻底掌握，立刻发放 <strong>+3 积分</strong>（复考自动打乱选项防背位置）！</p>
           </div>
           <div class="btn-row">
             <button type="button" id="open-add-mistake-btn" class="btn btn--red">＋ 录入新错题</button>
@@ -272,7 +323,11 @@
       <div class="panel-head">
         <div>
           <h2><span aria-hidden="true">📖</span> 四年级语文 · 统编人教版精读与阅读闯关</h2>
-          <p class="panel-desc">点选每篇单课或语文园地切换精读与考点；本单元答对 2 题自动点亮掌握（+50 积分）！</p>
+          <p class="panel-desc">点选每篇单课或语文园地切换精读与考点；本单元答对 2 题自动点亮掌握（+10 积分）！</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--sm btn--purple" data-open-learned="chinese">⚙️ 勾选已学语文单元</button>
+          <button type="button" class="btn btn--sm btn--blue" data-quick-exam="chinese">🎯 专考语文 (20题)</button>
         </div>
       </div>
 
@@ -293,7 +348,7 @@
               <button type="button" id="ch-read-btn" class="btn btn--sm btn--blue">▶ 朗读课文</button>
               <button type="button" id="ch-stop-btn" class="btn btn--sm" hidden>⏹ 停止</button>
               <span id="ch-voice-info" class="tag tag--blue">🎙️ 本机自然人声</span>
-              <button type="button" id="ch-master-btn" class="btn btn--sm btn--green" style="margin-inline-start:auto;">🏆 验收掌握 (+50分)</button>
+              <button type="button" id="ch-master-btn" class="btn btn--sm btn--green" style="margin-inline-start:auto;">🏆 验收掌握 (+10分)</button>
             </div>
 
             <div id="ch-passage" class="passage-box"></div>
@@ -310,7 +365,7 @@
             </article>
 
             <article class="card">
-              <h3><span aria-hidden="true">✅</span> 本单元阅读闯关题（答对 +10 积分） <span class="tag tag--blue" id="ch-quiz-prog">第 1 / 3 题</span></h3>
+              <h3><span aria-hidden="true">✅</span> 本单元阅读闯关题（答对 +2 积分） <span class="tag tag--blue" id="ch-quiz-prog">第 1 / 3 题</span></h3>
               <div id="ch-quiz-host" class="quiz-box"></div>
             </article>
           </div>
@@ -323,7 +378,11 @@
       <div class="panel-head">
         <div>
           <h2><span aria-hidden="true">📐</span> 四年级数学 · 北师大版互动实验室（全 14 单元）</h2>
-          <p class="panel-desc">同步北师大版全册（含乘法分配律、数对、负数、小数点搬家、方程天平、平均数）；无限变式答题，掌握单元领 <strong>+50 积分</strong>！</p>
+          <p class="panel-desc">同步北师大版全册（含乘法分配律、数对、负数、小数点搬家、方程天平、平均数）；无限变式答题，掌握单元领 <strong>+10 积分</strong>！</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--sm btn--purple" data-open-learned="math">⚙️ 勾选已学数学单元</button>
+          <button type="button" class="btn btn--sm btn--red" data-quick-exam="math">🎯 专考数学 (20题)</button>
         </div>
       </div>
 
@@ -338,10 +397,10 @@
           <article class="card" id="ma-lab-card"></article>
 
           <article class="card">
-            <h3><span aria-hidden="true">🎯</span> 北师大变式出题机（答对 +10 积分） <span class="tag tag--red" id="ma-quiz-unit">单元</span></h3>
+            <h3><span aria-hidden="true">🎯</span> 北师大变式出题机（答对 +2 积分） <span class="tag tag--red" id="ma-quiz-unit">单元</span></h3>
             <div class="btn-row" style="margin-bottom:0.7rem;">
               <button type="button" id="ma-new-quiz-btn" class="btn btn--sm btn--yellow">🔄 换一道变式题</button>
-              <button type="button" id="ma-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+50分)</button>
+              <button type="button" id="ma-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+10分)</button>
             </div>
             <div id="ma-quiz-host" class="quiz-box"></div>
             <div id="ma-trap-note" class="warn-box"></div>
@@ -355,7 +414,12 @@
       <div class="panel-head">
         <div>
           <h2><span aria-hidden="true">🔤</span> 四年级英语 · 仁爱科普版（上册 12 + 下册 12 = 24 单元）</h2>
-          <p class="panel-desc">每个单元含<strong>发音单词卡、重点情景对话、动手单词拼写擂台</strong>和<strong>单元答题闯关</strong>；答对赚 <strong>+10 积分</strong>，掌握单元再奖 <strong>+50 积分</strong>！</p>
+          <p class="panel-desc">每个单元含<strong>发音单词卡、重点情景对话、单词拼写擂台</strong>与<strong>单元答题闯关</strong>；答对赚 <strong>+2 积分</strong>，掌握单元奖 <strong>+10 积分</strong>！</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="en-open-flash-btn" class="btn btn--sm btn--yellow">⚡ 1 分钟单词速背点读卡</button>
+          <button type="button" class="btn btn--sm btn--purple" data-open-learned="english">⚙️ 勾选已学英语单元</button>
+          <button type="button" class="btn btn--sm btn--blue" data-quick-exam="english">🎯 专考英语 (20题)</button>
         </div>
       </div>
 
@@ -370,7 +434,7 @@
           <article class="card">
             <div class="goal-top">
               <h3 id="en-title">Unit 1</h3>
-              <button type="button" id="en-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+50分)</button>
+              <button type="button" id="en-master-btn" class="btn btn--sm btn--green">🏆 验收掌握 (+10分)</button>
             </div>
             <p class="pills-hint">点任意单词卡立即标准英语发声跟读：</p>
             <div id="en-word-grid" class="word-grid"></div>
@@ -389,7 +453,7 @@
             </article>
 
             <article class="card">
-              <h3><span aria-hidden="true">✅</span> 本单元仁爱英语闯关题（答对 +10 积分） <span class="tag tag--purple" id="en-quiz-prog">第 1 / 3 题</span></h3>
+              <h3><span aria-hidden="true">✅</span> 本单元仁爱英语闯关题（答对 +2 积分 · 支持单词小提示） <span class="tag tag--purple" id="en-quiz-prog">第 1 / 3 题</span></h3>
               <div id="en-quiz-host" class="quiz-box"></div>
             </article>
           </div>
@@ -566,6 +630,103 @@
         <button type="submit" class="btn btn--red">存入错题攻坚营</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- MODAL 5: Learned Units Scope Picker (学到哪考哪) -->
+  <dialog id="learned-units-dialog" closedby="any" aria-labelledby="lu-title">
+    <div class="dlg-head dlg-head--purple">
+      <h2 id="lu-title">⚙️ 设置已学单元（学到哪考哪）</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="learned-units-dialog">完成关闭</button>
+    </div>
+    <div class="dlg-body">
+      <p style="margin:0 0 0.65rem; font-size:0.88rem; color:var(--text-muted);">勾选孩子在学校已经学过的单元，考场将<strong>严格只从已勾选单元抽题</strong>，绝不考到还没学的新课（设置会自动保存到云端/本机）！</p>
+      <div class="lu-tabs" role="tablist" aria-label="切换设置科目">
+        <button type="button" role="tab" class="lu-tab-btn" data-lu-sub="english" aria-selected="true">🔤 英语 (24)</button>
+        <button type="button" role="tab" class="lu-tab-btn" data-lu-sub="chinese" aria-selected="false">📖 语文 (16)</button>
+        <button type="button" role="tab" class="lu-tab-btn" data-lu-sub="math" aria-selected="false">📐 数学 (14)</button>
+      </div>
+      <div class="lu-quick-bar">
+        <label for="lu-upto-select" style="font-weight:800; font-size:0.84rem;">一键「学到第几单元」：</label>
+        <select id="lu-upto-select"></select>
+        <button type="button" id="lu-apply-upto-btn" class="btn btn--sm btn--blue">一键勾选前 N 单元</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:0.7rem;">
+        <button type="button" id="lu-sel-up" class="btn btn--sm">全选四上</button>
+        <button type="button" id="lu-sel-down" class="btn btn--sm">全选四下</button>
+        <button type="button" id="lu-sel-all" class="btn btn--sm btn--green">全选全年</button>
+        <span class="tag tag--purple" id="lu-checked-cnt" style="margin-inline-start:auto;">已选 4 单元</span>
+      </div>
+      <div id="lu-unit-grid" class="lu-unit-grid"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn--blue" data-close-dialog="learned-units-dialog">✅ 保存并关闭</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 6: 1-Minute English Word Speed Flashcards & Read-Aloud -->
+  <dialog id="word-flash-dialog" closedby="any" aria-labelledby="wf-title">
+    <div class="dlg-head">
+      <h2 id="wf-title">⚡ 考前 1 分钟英语单词速背点读卡</h2>
+      <button type="button" class="btn btn--sm" data-close-dialog="word-flash-dialog">关闭</button>
+    </div>
+    <div class="dlg-body">
+      <div class="wf-toolbar">
+        <div class="fg" style="margin:0; flex:1 1 170px;">
+          <label for="wf-scope-select" class="visually-hidden">选择复习单元</label>
+          <select id="wf-scope-select"></select>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="wf-mode-card" class="btn btn--sm" aria-pressed="true">🃏 卡片速背</button>
+          <button type="button" id="wf-mode-list" class="btn btn--sm" aria-pressed="false">📋 分组点读表</button>
+          <span class="tag tag--orange" id="wf-timer-tag">⏱️ 01:00</span>
+          <button type="button" id="wf-timer-reset" class="btn btn--sm">重计1分</button>
+        </div>
+      </div>
+
+      <div id="wf-card-stage">
+        <div class="wf-stats-row">
+          <span class="tag tag--purple" id="wf-prog-tag">第 1 / 24 词</span>
+          <span class="tag tag--orange" id="wf-hard-tag">🔥 不熟待记：0 词</span>
+          <span class="tag tag--green" id="wf-known-tag">✅ 已认识：0 词</span>
+          <label class="wf-hide-cn-lbl" for="wf-hide-cn-chk">
+            <input type="checkbox" id="wf-hide-cn-chk">
+            <span>遮住中文自测</span>
+          </label>
+        </div>
+
+        <div id="wf-flashcard" class="wf-flashcard">
+          <div class="wf-fc-top">
+            <span class="tag tag--blue" id="wf-fc-unit">四上 · Unit 1</span>
+            <span class="tag tag--gold" id="wf-fc-status">🆕 新词</span>
+          </div>
+          <button type="button" id="wf-speak-word-btn" class="wf-word-hero" aria-label="点击听英语单词发音">
+            <span id="wf-fc-en">bread</span>
+            <span class="wf-speak-ico" aria-hidden="true">🔊</span>
+          </button>
+          <div class="wf-fc-ph" id="wf-fc-ph">/bred/</div>
+          <div class="wf-fc-cn-box" id="wf-fc-cn-box">
+            <div class="wf-fc-cn" id="wf-fc-cn">面包</div>
+            <div class="wf-fc-ex" id="wf-fc-ex">I would like some bread.</div>
+          </div>
+          <button type="button" id="wf-reveal-btn" class="btn btn--sm btn--yellow" hidden style="margin:0.4rem auto 0;">👁 点此查看中文释义</button>
+          <div class="btn-row" style="justify-content:center; margin-top:0.65rem;">
+            <button type="button" id="wf-speak-btn" class="btn btn--sm btn--blue">🔊 免费英语点读</button>
+            <button type="button" id="wf-speak-ex-btn" class="btn btn--sm">🗣️ 读例句</button>
+          </div>
+        </div>
+
+        <div class="wf-action-row">
+          <button type="button" id="wf-mark-hard-btn" class="btn btn--orange">🔁 再记一次（排前面复习）</button>
+          <button type="button" id="wf-mark-known-btn" class="btn btn--green">✅ 认识啦！下一词</button>
+        </div>
+      </div>
+
+      <div id="wf-list-stage" hidden></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="wf-edit-units-btn" class="btn btn--sm">⚙️ 调整已学单元</button>
+      <button type="button" id="wf-start-en-exam-btn" class="btn btn--purple">🎯 背完去考英语 20 题！</button>
+    </div>
   </dialog>
 
   <script src="../shared/cloud-sync.js"></script>
